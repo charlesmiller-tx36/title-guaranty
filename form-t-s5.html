@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form T-S5 — Quarterly Tax Report Workflow Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
+
+  .header { background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%); color: #fff; padding: 28px 32px; text-align: center; }
+  .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 0.95rem; opacity: 0.85; max-width: 600px; margin: 0 auto; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 28px 16px; }
+
+  /* Deadline Calculator */
+  .deadline-calc { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 24px 28px; margin-bottom: 28px; }
+  .deadline-calc h2 { font-size: 1.1rem; color: #1a3a5c; margin-bottom: 16px; }
+  .deadline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 600px) { .deadline-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .q-card { border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+  .q-card:hover { border-color: #2d6a9f; background: #f0f7ff; }
+  .q-card.selected { border-color: #2d6a9f; background: #eff6ff; box-shadow: 0 0 0 3px rgba(45,106,159,0.15); }
+  .q-card .q-label { font-size: 1.1rem; font-weight: 700; color: #1a3a5c; }
+  .q-card .q-months { font-size: 0.8rem; color: #6b7280; margin: 4px 0; }
+  .q-card .q-due { font-size: 0.85rem; font-weight: 600; margin-top: 8px; }
+  .q-card .q-due.upcoming { color: #ca8a04; }
+  .q-card .q-due.overdue { color: #dc2626; }
+  .q-card .q-due.clear { color: #16a34a; }
+  .q-card .status-badge { position: absolute; top: -8px; right: -8px; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+  .q-card .status-badge.due-soon { background: #fef3c7; color: #92400e; }
+  .q-card .status-badge.overdue { background: #fecaca; color: #991b1b; }
+  .q-card .status-badge.done { background: #dcfce7; color: #166534; }
+
+  .selected-detail { margin-top: 16px; padding: 16px 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+  .selected-detail .countdown { font-size: 1.4rem; font-weight: 800; }
+  .selected-detail .countdown.ok { color: #16a34a; }
+  .selected-detail .countdown.warn { color: #ca8a04; }
+  .selected-detail .countdown.danger { color: #dc2626; }
+
+  /* Visual Timeline */
+  .timeline-section { margin-bottom: 32px; }
+  .timeline-section h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 20px; text-align: center; }
+
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, #2d6a9f, #16a34a); border-radius: 2px; }
+
+  .timeline-item { position: relative; margin-bottom: 28px; }
+  .timeline-item .dot { position: absolute; left: -31px; top: 4px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 0.85rem; font-weight: 700; z-index: 2; }
+  .timeline-item .dot.blue { background: #2d6a9f; color: #fff; }
+  .timeline-item .dot.green { background: #16a34a; color: #fff; }
+  .timeline-item .dot.yellow { background: #ca8a04; color: #fff; }
+  .timeline-item .dot.gray { background: #9ca3af; color: #fff; }
+
+  .timeline-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); padding: 18px 22px; margin-left: 12px; border-left: 4px solid transparent; }
+  .timeline-card.step-gather { border-left-color: #2d6a9f; }
+  .timeline-card.step-fill { border-left-color: #7c3aed; }
+  .timeline-card.step-submit { border-left-color: #16a34a; }
+  .timeline-card.step-confirm { border-left-color: #059669; }
+
+  .timeline-card h3 { font-size: 1rem; color: #1a3a5c; margin-bottom: 6px; }
+  .timeline-card .when { font-size: 0.8rem; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .timeline-card p { font-size: 0.9rem; color: #374151; margin-bottom: 8px; }
+  .timeline-card .tip { background: #eff6ff; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; color: #1e40af; margin-top: 8px; }
+  .timeline-card .pitfall { background: #fef2f2; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; color: #991b1b; margin-top: 8px; }
+
+  /* Decision Tree */
+  .decision-tree { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 28px; margin-bottom: 28px; }
+  .decision-tree h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 20px; text-align: center; }
+
+  .decision-node { text-align: center; margin-bottom: 20px; }
+  .decision-q { display: inline-block; background: #eff6ff; border: 2px solid #2d6a9f; border-radius: 12px; padding: 14px 24px; font-size: 1rem; font-weight: 600; color: #1a3a5c; max-width: 500px; }
+  .decision-arrow { text-align: center; font-size: 1.4rem; color: #9ca3af; margin: 8px 0; }
+  .decision-paths { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+  .decision-path { flex: 0 1 300px; }
+  .decision-label { text-align: center; font-weight: 700; font-size: 0.9rem; padding: 6px 16px; border-radius: 20px; margin-bottom: 8px; display: inline-block; }
+  .decision-label.yes { background: #dcfce7; color: #166534; }
+  .decision-label.no { background: #fef3c7; color: #92400e; }
+  .decision-action { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; font-size: 0.88rem; }
+  .decision-action h4 { font-size: 0.95rem; color: #1a3a5c; margin-bottom: 6px; }
+
+  /* Checklist */
+  .checklist { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 28px; margin-bottom: 28px; }
+  .checklist h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 16px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: #16a34a; flex-shrink: 0; }
+  .check-item label { font-size: 0.9rem; cursor: pointer; }
+  .check-item label strong { color: #1a3a5c; }
+
+  .progress-bar { height: 8px; background: #e5e7eb; border-radius: 4px; margin: 16px 0 8px; overflow: hidden; }
+  .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #2d6a9f, #16a34a); border-radius: 4px; transition: width 0.3s; }
+  .progress-text { font-size: 0.8rem; color: #6b7280; text-align: right; }
+
+  /* Common Mistakes */
+  .mistakes { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 28px; margin-bottom: 28px; }
+  .mistakes h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 16px; }
+  .mistake-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+  .mistake-item:last-child { border-bottom: none; }
+  .mistake-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .mistake-text { font-size: 0.9rem; }
+  .mistake-text strong { color: #991b1b; display: block; margin-bottom: 2px; }
+  .mistake-text .fix { color: #166534; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Form T-S5 Quarterly Tax Report</h1>
+  <p>A visual step-by-step guide for Texas title agents to complete and submit their quarterly withholding tax certification to TDI</p>
+</div>
+
+<div class="container">
+
+  <!-- Deadline Calculator -->
+  <div class="deadline-calc">
+    <h2>Upcoming Deadlines</h2>
+    <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 12px;">Click a quarter to see details. Form T-S5 is due within 45 days after each quarter ends.</p>
+    <div class="deadline-grid" id="deadlineGrid"></div>
+    <div class="selected-detail" id="selectedDetail" style="display:none;"></div>
+  </div>
+
+  <!-- Decision Tree -->
+  <div class="decision-tree">
+    <h2>Which Path Do You Follow?</h2>
+    <div class="decision-node">
+      <div class="decision-q">Did you have employees for whom you were required to withhold taxes during this quarter?</div>
+    </div>
+    <div class="decision-arrow">&darr;</div>
+    <div class="decision-paths">
+      <div class="decision-path" style="text-align:center;">
+        <div class="decision-label yes">YES \u2014 I have employees</div>
+        <div class="decision-action">
+          <h4>Path A: Submit with IRS documentation</h4>
+          <p>You need to attach:</p>
+          <p>1. Copy of your IRS Form 941 (quarterly withholding tax report) for the quarter</p>
+          <p>2. Evidence that the taxes were paid (cancelled check, bank statement showing payment to U.S. Treasury, or electronic payment confirmation)</p>
+          <p>3. Completed Form T-S5 with the first checkbox selected</p>
+          <p style="font-size:0.82rem; color:#6b7280; margin-top:8px;"><em>Tip: You may redact employee salary information from the Form 941 before submitting.</em></p>
+        </div>
+      </div>
+      <div class="decision-path" style="text-align:center;">
+        <div class="decision-label no">NO \u2014 No employees</div>
+        <div class="decision-action">
+          <h4>Path B: Submit certification only</h4>
+          <p>You only need:</p>
+          <p>1. Completed Form T-S5 with the second checkbox selected, certifying that:</p>
+          <p style="padding-left:12px;">\u2022 You had no employees requiring withholding</p>
+          <p style="padding-left:12px;">\u2022 You did not file a quarterly withholding tax report</p>
+          <p style="padding-left:12px;">\u2022 There has been no material change in your agency\u2019s financial condition</p>
+          <p style="font-size:0.82rem; color:#6b7280; margin-top:8px;"><em>This is the simpler path \u2014 just fill out the form and mail/email it.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Timeline -->
+  <div class="timeline-section">
+    <h2>Step-by-Step Workflow</h2>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="dot blue">1</div>
+        <div class="timeline-card step-gather">
+          <div class="when">Day 1\u201310 after quarter ends</div>
+          <h3>Gather Your Materials</h3>
+          <p><strong>If you have employees:</strong> Locate your IRS Form 941 for the quarter. If you haven\u2019t filed it yet with the IRS, do that first \u2014 the IRS deadline (end of the month following the quarter) comes before the TDI deadline.</p>
+          <p><strong>If you don\u2019t have employees:</strong> You just need the blank Form T-S5. Download it from <a href="https://www.tdi.texas.gov/forms/pctitle/pc416form_t-s5.pdf" target="_blank">TDI\u2019s website</a>.</p>
+          <div class="tip"><strong>Tip:</strong> Set a calendar reminder for the 5th of the month after each quarter ends to start this process. That gives you plenty of buffer.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="dot blue">2</div>
+        <div class="timeline-card step-fill">
+          <div class="when">Day 10\u201325 after quarter ends</div>
+          <h3>Complete Form T-S5</h3>
+          <p>The form is one page with minimal fields:</p>
+          <p><strong>Header section:</strong> Your agency name, reporting year, calendar quarter ending date, submission date, and Firm ID number.</p>
+          <p><strong>Checkbox section:</strong> Select ONE of the two checkboxes (employees / no employees).</p>
+          <p><strong>Signature section:</strong> Your name, title, address, phone, and email. Sign the form.</p>
+          <div class="pitfall"><strong>Common mistake:</strong> Agents forget to fill in the "Date Report Submitted" field or use the wrong quarter ending date. Double-check that the quarter ending date matches the quarter you\u2019re reporting (March 31, June 30, September 30, or December 31).</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="dot green">3</div>
+        <div class="timeline-card step-submit">
+          <div class="when">Day 25\u201340 after quarter ends</div>
+          <h3>Submit to TDI</h3>
+          <p>Send your completed Form T-S5 (plus IRS documentation if applicable) to:</p>
+          <p><strong>Texas Department of Insurance, Title Examinations</strong></p>
+          <p>You can submit by mail or email. Check TDI\u2019s website for the current submission address/email.</p>
+          <div class="tip"><strong>Tip:</strong> If submitting by email, keep the confirmation email as proof of timely submission. If mailing, use certified mail or track delivery.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="dot green">4</div>
+        <div class="timeline-card step-confirm">
+          <div class="when">Before deadline (45 days after quarter end)</div>
+          <h3>Confirm Receipt & File Your Copy</h3>
+          <p>Keep a copy of the submitted form in your compliance file. TDI auditors will look for this during your next audit.</p>
+          <div class="pitfall"><strong>28 agencies were cited for late submission in the most recent audit quarter.</strong> This is the easiest violation to avoid \u2014 it\u2019s a one-page form with no calculations. Set it and forget it with calendar reminders.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive Checklist -->
+  <div class="checklist">
+    <h2>Submission Checklist</h2>
+    <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 12px;">Check off each item as you complete it:</p>
+
+    <div class="progress-bar"><div class="fill" id="progressFill" style="width: 0%"></div></div>
+    <div class="progress-text" id="progressText">0 of 8 complete</div>
+
+    <div class="check-item">
+      <input type="checkbox" id="c1" onchange="updateProgress()">
+      <label for="c1"><strong>Downloaded Form T-S5</strong> from TDI website (or have a copy on file)</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c2" onchange="updateProgress()">
+      <label for="c2"><strong>Determined employee status</strong> for the quarter (employees requiring withholding, or no employees)</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c3" onchange="updateProgress()">
+      <label for="c3"><strong>If Path A:</strong> Located copy of IRS Form 941 for the quarter</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c4" onchange="updateProgress()">
+      <label for="c4"><strong>If Path A:</strong> Have evidence of tax payment (cancelled check, bank statement, or e-payment confirmation)</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c5" onchange="updateProgress()">
+      <label for="c5"><strong>Filled in header:</strong> Agency name, year, quarter ending date, Firm ID number</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c6" onchange="updateProgress()">
+      <label for="c6"><strong>Selected correct checkbox</strong> (one of two options \u2014 not both)</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c7" onchange="updateProgress()">
+      <label for="c7"><strong>Signed the form</strong> and filled in all contact information</label>
+    </div>
+    <div class="check-item">
+      <input type="checkbox" id="c8" onchange="updateProgress()">
+      <label for="c8"><strong>Submitted to TDI</strong> Title Examinations (by mail or email) and kept a copy for your records</label>
+    </div>
+  </div>
+
+  <!-- Common Mistakes -->
+  <div class="mistakes">
+    <h2>Top 5 Mistakes to Avoid</h2>
+
+    <div class="mistake-item">
+      <div class="mistake-icon">&#x23F0;</div>
+      <div class="mistake-text">
+        <strong>#1: Missing the 45-day deadline</strong>
+        This is by far the most common violation \u2014 28 of 76 audited agencies were cited. The form takes 5 minutes to fill out. The problem is almost always \u201CI forgot.\u201D
+        <br><span class="fix">Fix: Set recurring calendar reminders for the 5th of February, May, August, and November.</span>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-icon">&#x1F4C5;</div>
+      <div class="mistake-text">
+        <strong>#2: Wrong quarter ending date</strong>
+        Some agents enter the submission date instead of the quarter ending date (March 31, June 30, September 30, or December 31).
+        <br><span class="fix">Fix: The quarter ending date is always the last day of March, June, September, or December. Never any other date.</span>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-icon">&#x2611;&#xFE0F;</div>
+      <div class="mistake-text">
+        <strong>#3: Checking both boxes (or neither)</strong>
+        The form has two mutually exclusive checkboxes. You must select exactly one.
+        <br><span class="fix">Fix: Read both options carefully. If you have even one employee requiring withholding, select the first box and attach IRS docs.</span>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-icon">&#x1F4CE;</div>
+      <div class="mistake-text">
+        <strong>#4: Forgetting to attach the IRS Form 941</strong>
+        If you select Path A (employees), you MUST attach both the Form 941 and proof of payment. Submitting the T-S5 alone is insufficient.
+        <br><span class="fix">Fix: Use the checklist above \u2014 don\u2019t submit until items 3 and 4 are checked.</span>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-icon">&#x1F50D;</div>
+      <div class="mistake-text">
+        <strong>#5: Not keeping a copy for your audit file</strong>
+        TDI auditors will ask to see your submitted T-S5 forms. If you can\u2019t produce them, it\u2019s a violation even if you actually submitted.
+        <br><span class="fix">Fix: Scan or photograph every form before mailing. If emailing, save the sent email with attachment.</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DEADLINE CALCULATOR
+// ============================================================
+const now = new Date();
+const grid = document.getElementById('deadlineGrid');
+
+function getQuarters() {
+  const quarters = [];
+  // Current year quarters + next quarter
+  for (let yr = now.getFullYear() - 1; yr <= now.getFullYear() + 1; yr++) {
+    for (let q = 1; q <= 4; q++) {
+      const endMonth = q * 3 - 1;
+      const endDate = new Date(yr, endMonth + 1, 0);
+      const dueDate = new Date(endDate);
+      dueDate.setDate(dueDate.getDate() + 45);
+      quarters.push({
+        label: `Q${q} ${yr}`,
+        months: ['Jan\u2013Mar', 'Apr\u2013Jun', 'Jul\u2013Sep', 'Oct\u2013Dec'][q-1],
+        endDate,
+        dueDate,
+        q, yr,
+      });
+    }
+  }
+  // Filter to relevant quarters (last 2 + next 2)
+  return quarters.filter(q => {
+    const diff = (q.dueDate - now) / (1000*60*60*24);
+    return diff > -90 && diff < 180;
+  }).slice(0, 4);
+}
+
+const quarters = getQuarters();
+quarters.forEach((q, i) => {
+  const diff = Math.ceil((q.dueDate - now) / (1000*60*60*24));
+  let statusClass = '', badgeClass = '', badgeText = '';
+
+  if (diff < 0) {
+    statusClass = 'overdue'; badgeClass = 'overdue'; badgeText = 'OVERDUE';
+  } else if (diff <= 14) {
+    statusClass = 'upcoming'; badgeClass = 'due-soon'; badgeText = 'DUE SOON';
+  } else {
+    statusClass = 'clear';
+  }
+
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.innerHTML = `
+    ${badgeText ? `<span class="status-badge ${badgeClass}">${badgeText}</span>` : ''}
+    <div class="q-label">${q.label}</div>
+    <div class="q-months">${q.months}</div>
+    <div class="q-due ${statusClass}">Due: ${q.dueDate.toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>
+  `;
+  card.onclick = () => selectQuarter(i, card);
+  grid.appendChild(card);
+});
+
+function selectQuarter(idx, el) {
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const q = quarters[idx];
+  const diff = Math.ceil((q.dueDate - now) / (1000*60*60*24));
+  const detail = document.getElementById('selectedDetail');
+  detail.style.display = 'block';
+
+  let countdownClass = 'ok', msg = '';
+  if (diff < 0) {
+    countdownClass = 'danger';
+    msg = `<span class="countdown danger">${Math.abs(diff)} days overdue!</span> This was due ${q.dueDate.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}. Submit immediately to minimize enforcement risk.`;
+  } else if (diff === 0) {
+    countdownClass = 'danger';
+    msg = `<span class="countdown danger">Due TODAY!</span> Must be postmarked or emailed today: ${q.dueDate.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}.`;
+  } else if (diff <= 14) {
+    countdownClass = 'warn';
+    msg = `<span class="countdown warn">${diff} days remaining.</span> Due ${q.dueDate.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}. Start preparing now!`;
+  } else {
+    msg = `<span class="countdown ok">${diff} days remaining.</span> Due ${q.dueDate.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}. You're in good shape.`;
+  }
+
+  detail.innerHTML = `
+    <p>${msg}</p>
+    <p style="font-size:0.85rem; color:#6b7280; margin-top:8px;">Quarter ending: ${q.endDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})} | 45-day deadline: ${q.dueDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}</p>
+  `;
+}
+
+// Auto-select most relevant quarter
+if (quarters.length > 0) {
+  const upcomingIdx = quarters.findIndex(q => q.dueDate >= now);
+  const idx = upcomingIdx >= 0 ? upcomingIdx : quarters.length - 1;
+  selectQuarter(idx, grid.children[idx]);
+}
+
+// ============================================================
+// CHECKLIST PROGRESS
+// ============================================================
+function updateProgress() {
+  const boxes = document.querySelectorAll('.checklist input[type="checkbox"]');
+  const checked = Array.from(boxes).filter(b => b.checked).length;
+  const pct = Math.round((checked / boxes.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${checked} of ${boxes.length} complete`;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTIGA Form T-64 — Texas Disclosure Interactive Tool</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
+
+  .header { background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%); color: #fff; padding: 24px 32px; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 0.9rem; opacity: 0.85; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+  .step-indicator { display: flex; justify-content: center; gap: 0; margin-bottom: 28px; flex-wrap: wrap; }
+  .step-dot { width: 36px; height: 36px; border-radius: 50%; background: #d1d5db; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.8rem; color: #6b7280; z-index: 2; transition: all 0.3s; }
+  .step-dot.active { background: #2d6a9f; color: #fff; box-shadow: 0 0 0 4px rgba(45,106,159,0.2); }
+  .step-dot.done { background: #16a34a; color: #fff; }
+  .step-connector { width: 40px; height: 3px; background: #d1d5db; align-self: center; z-index: 1; transition: background 0.3s; }
+  .step-connector.done { background: #16a34a; }
+
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); padding: 24px 28px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; color: #1a3a5c; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 4px; }
+  .form-group .hint { font-size: 0.78rem; color: #6b7280; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db; border-radius: 8px;
+    font-size: 0.92rem; transition: border-color 0.2s; outline: none; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #2d6a9f; box-shadow: 0 0 0 3px rgba(45,106,159,0.1); }
+  .form-group input.error { border-color: #dc2626; }
+  .form-group .error-msg { color: #dc2626; font-size: 0.78rem; margin-top: 2px; display: none; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
+
+  .info-box { background: #eff6ff; border-left: 4px solid #2d6a9f; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #1e40af; }
+  .warning-box { background: #fefce8; border-left: 4px solid #ca8a04; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #854d0e; }
+  .danger-box { background: #fef2f2; border-left: 4px solid #dc2626; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #991b1b; }
+  .success-box { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #166534; }
+
+  .btn { padding: 11px 24px; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #2d6a9f; color: #fff; }
+  .btn-primary:hover { background: #1a3a5c; }
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-group { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+
+  .premium-calc { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .premium-calc .calc-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.9rem; }
+  .premium-calc .calc-row.total { border-top: 2px solid #1a3a5c; margin-top: 8px; padding-top: 10px; font-weight: 700; font-size: 1.05rem; color: #1a3a5c; }
+  .premium-calc .calc-label { color: #374151; }
+  .premium-calc .calc-value { font-weight: 600; color: #1a3a5c; min-width: 100px; text-align: right; }
+
+  .split-section { background: #fefce8; border: 1.5px solid #fde68a; border-radius: 10px; padding: 16px 20px; margin: 14px 0; }
+  .split-section h3 { font-size: 0.95rem; color: #854d0e; margin-bottom: 10px; }
+
+  .fee-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .fee-row input { max-width: 120px; }
+  .fee-row .fee-label { font-size: 0.85rem; color: #374151; min-width: 80px; }
+
+  .add-btn { background: none; border: 1.5px dashed #9ca3af; border-radius: 8px; padding: 8px 16px; color: #6b7280;
+    font-size: 0.85rem; cursor: pointer; transition: all 0.2s; width: 100%; text-align: center; }
+  .add-btn:hover { border-color: #2d6a9f; color: #2d6a9f; }
+
+  .summary-table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+  .summary-table td { padding: 7px 12px; border-bottom: 1px solid #e5e7eb; font-size: 0.88rem; }
+  .summary-table td:first-child { font-weight: 600; color: #374151; width: 38%; }
+  .summary-table tr.section-header td { background: #f0f4f8; font-weight: 700; color: #1a3a5c; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .hidden { display: none !important; }
+
+  .top-violations { background: #fef2f2; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; }
+  .top-violations h3 { font-size: 0.9rem; color: #991b1b; margin-bottom: 8px; }
+  .top-violations ul { list-style: none; padding: 0; }
+  .top-violations li { font-size: 0.82rem; color: #7f1d1d; padding: 4px 0; padding-left: 16px; position: relative; }
+  .top-violations li::before { content: '!'; position: absolute; left: 0; font-weight: 800; color: #dc2626; }
+
+  @media print {
+    body { background: #fff; }
+    .btn-group, .step-indicator, .info-box, .warning-box, .danger-box, .top-violations { display: none; }
+    .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>&#128196; Form T-64 — Texas Disclosure Tool</h1>
+  <p>Interactive tool for completing the Texas Title Insurance Disclosure (used with the federal Closing Disclosure)</p>
+</div>
+
+<div class="container">
+
+  <!-- Step Indicator -->
+  <div class="step-indicator" id="stepIndicator">
+    <div class="step-dot active" id="dot1">1</div><div class="step-connector" id="conn1"></div>
+    <div class="step-dot" id="dot2">2</div><div class="step-connector" id="conn2"></div>
+    <div class="step-dot" id="dot3">3</div><div class="step-connector" id="conn3"></div>
+    <div class="step-dot" id="dot4">4</div><div class="step-connector" id="conn4"></div>
+    <div class="step-dot" id="dot5">5</div><div class="step-connector" id="conn5"></div>
+    <div class="step-dot" id="dot6">6</div>
+  </div>
+
+  <!-- STEP 1: Closing & Transaction Info -->
+  <div class="step" id="step1">
+    <div class="card">
+      <h2><span class="icon">&#128197;</span> Step 1: Closing &amp; Transaction Information</h2>
+      <div class="info-box">The T-64 supplements the federal Closing Disclosure. All information here should match the Closing Disclosure.</div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="issuedDate">Closing Disclosure Issued Date</label>
+          <input type="date" id="issuedDate">
+        </div>
+        <div class="form-group">
+          <label for="closingDate">Closing Date *</label>
+          <input type="date" id="closingDate">
+          <div class="error-msg" id="closingDateError">Closing date is required</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label for="gfNumber">GF # (Guaranty File Number) *</label>
+          <div class="hint">Your agency's unique file number for this transaction</div>
+          <input type="text" id="gfNumber" placeholder="e.g., 2026-001234">
+          <div class="error-msg" id="gfNumberError">GF number is required</div>
+        </div>
+        <div class="form-group">
+          <label for="salesPrice">Sales Price</label>
+          <input type="number" id="salesPrice" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="loanAmount">Loan Amount</label>
+        <input type="number" id="loanAmount" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label for="propertyAddr">Property Address *</label>
+        <input type="text" id="propertyAddr" placeholder="123 Main St, City, TX 75001">
+        <div class="error-msg" id="propertyAddrError">Property address is required</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <a href="index.html" class="btn btn-secondary">&larr; Back to Hub</a>
+      <button class="btn btn-primary" onclick="goToStep(2)">Next: Parties &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Parties -->
+  <div class="step hidden" id="step2">
+    <div class="card">
+      <h2><span class="icon">&#128101;</span> Step 2: Borrower(s), Seller(s), Lender &amp; Agent</h2>
+
+      <div class="warning-box"><strong>Common Violation:</strong> 32 of 76 agencies (42%) were cited for T-64 issues in FY26 Q1 audits. The most common error is mismatched party information between the T-64 and the Closing Disclosure.</div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="borrower1">Borrower 1 Name *</label>
+          <input type="text" id="borrower1" placeholder="Full legal name">
+        </div>
+        <div class="form-group">
+          <label for="borrower1Addr">Borrower 1 Address</label>
+          <input type="text" id="borrower1Addr" placeholder="Mailing address">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label for="borrower2">Borrower 2 Name</label>
+          <input type="text" id="borrower2">
+        </div>
+        <div class="form-group">
+          <label for="borrower2Addr">Borrower 2 Address</label>
+          <input type="text" id="borrower2Addr">
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;">
+
+      <div class="row">
+        <div class="form-group">
+          <label for="seller1">Seller 1 Name *</label>
+          <input type="text" id="seller1" placeholder="Full legal name">
+        </div>
+        <div class="form-group">
+          <label for="seller1Addr">Seller 1 Address</label>
+          <input type="text" id="seller1Addr">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label for="seller2">Seller 2 Name</label>
+          <input type="text" id="seller2">
+        </div>
+        <div class="form-group">
+          <label for="seller2Addr">Seller 2 Address</label>
+          <input type="text" id="seller2Addr">
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;">
+
+      <div class="row">
+        <div class="form-group">
+          <label for="lenderName">Lender Name</label>
+          <input type="text" id="lenderName">
+        </div>
+        <div class="form-group">
+          <label for="lenderAddr">Lender Address</label>
+          <input type="text" id="lenderAddr">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label for="agentName">Settlement Agent / Title Agent *</label>
+          <input type="text" id="agentName" placeholder="Your agency name">
+        </div>
+        <div class="form-group">
+          <label for="agentAddr">Settlement Agent Address *</label>
+          <input type="text" id="agentAddr" placeholder="Agency address">
+        </div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="goToStep(1)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="goToStep(3)">Next: Title Insurance Premiums &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Title Insurance Premiums -->
+  <div class="step hidden" id="step3">
+    <div class="card">
+      <h2><span class="icon">&#128176;</span> Step 3: Title Insurance Premiums</h2>
+
+      <div class="info-box">
+        <strong>Why T-64 premiums differ from the Closing Disclosure:</strong> Texas law shows the simultaneous-issue discount on the <em>loan policy</em>, while federal law shows it on the <em>owner's policy</em>. The totals should be the same on both forms.
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="titleAgent">Title Agent Name</label>
+          <input type="text" id="titleAgent" placeholder="Your agency name">
+        </div>
+        <div class="form-group">
+          <label for="underwriter">Underwriter</label>
+          <input type="text" id="underwriter" placeholder="e.g., First American, Stewart, etc.">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="ownerPremium">Owner's Policy Premium ($)</label>
+          <input type="number" id="ownerPremium" placeholder="0.00" min="0" step="0.01" oninput="calcPremiums()">
+        </div>
+        <div class="form-group">
+          <label for="loanPremium">Loan Policy Premium ($)</label>
+          <div class="hint">Per Texas law, the simultaneous-issue discount is reflected here</div>
+          <input type="number" id="loanPremium" placeholder="0.00" min="0" step="0.01" oninput="calcPremiums()">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label for="endorsements">Endorsements ($)</label>
+          <input type="number" id="endorsements" placeholder="0.00" min="0" step="0.01" oninput="calcPremiums()">
+        </div>
+        <div class="form-group">
+          <label for="otherPremium">Other ($)</label>
+          <input type="number" id="otherPremium" placeholder="0.00" min="0" step="0.01" oninput="calcPremiums()">
+        </div>
+      </div>
+
+      <div class="premium-calc">
+        <div class="calc-row"><span class="calc-label">Owner's Policy Premium</span><span class="calc-value" id="dispOwner">$0.00</span></div>
+        <div class="calc-row"><span class="calc-label">Loan Policy Premium</span><span class="calc-value" id="dispLoan">$0.00</span></div>
+        <div class="calc-row"><span class="calc-label">Endorsements</span><span class="calc-value" id="dispEndorse">$0.00</span></div>
+        <div class="calc-row"><span class="calc-label">Other</span><span class="calc-value" id="dispOther">$0.00</span></div>
+        <div class="calc-row total"><span class="calc-label">TOTAL</span><span class="calc-value" id="dispTotal">$0.00</span></div>
+      </div>
+
+      <div class="danger-box" id="premiumMismatchWarn" style="display:none;">
+        <strong>&#9888; Premium Total Mismatch:</strong> The total above should match the combined owner's + loan policy premiums on the federal Closing Disclosure. If they don't match, review the simultaneous-issue discount calculation.
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="goToStep(2)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="goToStep(4)">Next: Premium Split &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Premium Split (Schedule D equivalent) -->
+  <div class="step hidden" id="step4">
+    <div class="card">
+      <h2><span class="icon">&#128200;</span> Step 4: Premium Split &amp; Fees</h2>
+
+      <div class="warning-box"><strong>Common Violation:</strong> 39 of 76 agencies (51%) were cited for Schedule D / premium split errors. The underwriter + agent shares must equal the total premium. Double-check the split percentages.</div>
+
+      <div class="split-section">
+        <h3>Premium Split — Of Total $<span id="splitTotal">0.00</span></h3>
+        <div class="row">
+          <div class="form-group">
+            <label for="uwShare">Underwriter Share ($)</label>
+            <input type="number" id="uwShare" placeholder="0.00" min="0" step="0.01" oninput="calcSplit()">
+          </div>
+          <div class="form-group">
+            <label for="uwPct">Underwriter %</label>
+            <input type="number" id="uwPct" placeholder="0" min="0" max="100" step="0.1" oninput="calcSplitFromPct('uw')">
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="agentShare">Title Agent Retains ($)</label>
+            <input type="number" id="agentShare" placeholder="0.00" min="0" step="0.01" oninput="calcSplit()">
+          </div>
+          <div class="form-group">
+            <label for="agentPct">Agent %</label>
+            <input type="number" id="agentPct" placeholder="0" min="0" max="100" step="0.1" oninput="calcSplitFromPct('agent')">
+          </div>
+        </div>
+        <div id="splitRemainderInfo" class="info-box" style="display:none;">Remainder to other parties: $<span id="splitRemainder">0.00</span></div>
+        <div id="splitError" class="danger-box" style="display:none;"><strong>&#9888;</strong> The underwriter share + agent share + remainder exceeds the total premium.</div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label style="font-size:0.88rem;font-weight:600;color:#374151;margin-bottom:8px;display:block;">Other Premium Recipients</label>
+        <div class="hint" style="margin-bottom:8px;">If a portion of the premium goes to parties other than the underwriter and agent, list them here.</div>
+        <div id="otherRecipients"></div>
+        <button class="add-btn" onclick="addRecipient()">+ Add Recipient</button>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 18px 0;">
+
+      <div class="form-group">
+        <label>Fees Paid to Settlement Agent</label>
+        <div class="hint">List all fees included on the Closing Disclosure that are paid to the settlement agent (e.g., closing fee, document preparation, etc.)</div>
+        <div id="agentFees"></div>
+        <button class="add-btn" onclick="addAgentFee()">+ Add Fee</button>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="goToStep(3)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="goToStep(5)">Next: Commissions &amp; Other &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: RE Commissions, Recording, Other -->
+  <div class="step hidden" id="step5">
+    <div class="card">
+      <h2><span class="icon">&#128221;</span> Step 5: Commissions, Recording &amp; Other Disclosures</h2>
+
+      <div class="form-group">
+        <label>Real Estate Commission Disbursement</label>
+        <div class="hint">List who receives portions of the real estate commissions from the Closing Disclosure</div>
+        <div id="commissions"></div>
+        <button class="add-btn" onclick="addCommission()">+ Add Commission Recipient</button>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 18px 0;">
+
+      <div class="form-group">
+        <label>Recording Charges</label>
+        <div class="hint">Optional — itemize individual recording charges included on Line 01 of Section E of the Closing Disclosure</div>
+        <div id="recordings"></div>
+        <button class="add-btn" onclick="addRecording()">+ Add Recording Charge</button>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 18px 0;">
+
+      <div class="form-group">
+        <label>Other Disclosures</label>
+        <div class="hint">Optional — break down any other charges that were combined on the Closing Disclosure</div>
+        <div id="otherDisclosures"></div>
+        <button class="add-btn" onclick="addOtherDisc()">+ Add Disclosure</button>
+      </div>
+
+      <div class="info-box" style="margin-top: 16px;">
+        <strong>Standard Acknowledgement (pre-filled):</strong> "The Closing Disclosure was assembled from the best information available from other sources. The Settlement Agent cannot guarantee the accuracy of that information. Tax and insurance prorations and reserves were based on figures for the preceding year or supplied by others, or are estimates for current year."
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="goToStep(4)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="goToStep(6)">Next: Review &amp; Print &rarr;</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: Review & Print -->
+  <div class="step hidden" id="step6">
+    <div class="card">
+      <h2><span class="icon">&#9989;</span> Step 6: Review &amp; Print</h2>
+      <div class="success-box"><strong>Review all information carefully.</strong> Once satisfied, use the Print button to generate a hard copy or PDF for your file. Signatures must be obtained at closing.</div>
+
+      <table class="summary-table" id="summaryTable"></table>
+
+      <div class="top-violations" style="margin-top: 16px;">
+        <h3>&#128270; Pre-Submission Checklist</h3>
+        <ul>
+          <li>GF # is present on every page</li>
+          <li>Party names match the Closing Disclosure exactly</li>
+          <li>Total premiums match the combined CD owner's + loan policy total</li>
+          <li>Underwriter + Agent shares + Other = Total premium (no rounding gaps)</li>
+          <li>All fees paid to settlement agent are itemized</li>
+          <li>Commission recipients are listed if commissions are disbursed</li>
+          <li>Form is signed by Borrower(s), Seller(s), and Escrow Officer at closing</li>
+        </ul>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goToStep(5)">&larr; Back</button>
+        <button class="btn btn-success" onclick="window.print()">&#128424; Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ====== STEP NAVIGATION ======
+let currentStep = 1;
+const TOTAL_STEPS = 6;
+
+function goToStep(n) {
+  if (n < 1 || n > TOTAL_STEPS) return;
+  // Light validation going forward
+  if (n > currentStep && !validateStep(currentStep)) return;
+
+  document.getElementById('step' + currentStep).classList.add('hidden');
+  document.getElementById('step' + n).classList.remove('hidden');
+
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const dot = document.getElementById('dot' + i);
+    dot.className = 'step-dot' + (i < n ? ' done' : (i === n ? ' active' : ''));
+    if (i < TOTAL_STEPS) {
+      document.getElementById('conn' + i).className = 'step-connector' + (i < n ? ' done' : '');
+    }
+  }
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (n === 6) buildSummary();
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    let ok = true;
+    ['closingDate', 'gfNumber', 'propertyAddr'].forEach(id => {
+      const el = document.getElementById(id);
+      const err = document.getElementById(id + 'Error');
+      if (!el.value.trim()) { el.classList.add('error'); if (err) err.style.display = 'block'; ok = false; }
+      else { el.classList.remove('error'); if (err) err.style.display = 'none'; }
+    });
+    return ok;
+  }
+  return true;
+}
+
+// ====== PREMIUM CALCULATIONS ======
+function calcPremiums() {
+  const o = parseFloat(document.getElementById('ownerPremium').value) || 0;
+  const l = parseFloat(document.getElementById('loanPremium').value) || 0;
+  const e = parseFloat(document.getElementById('endorsements').value) || 0;
+  const ot = parseFloat(document.getElementById('otherPremium').value) || 0;
+  const total = o + l + e + ot;
+
+  document.getElementById('dispOwner').textContent = '$' + o.toFixed(2);
+  document.getElementById('dispLoan').textContent = '$' + l.toFixed(2);
+  document.getElementById('dispEndorse').textContent = '$' + e.toFixed(2);
+  document.getElementById('dispOther').textContent = '$' + ot.toFixed(2);
+  document.getElementById('dispTotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('splitTotal').textContent = total.toFixed(2);
+}
+
+// ====== PREMIUM SPLIT ======
+function calcSplit() {
+  const total = getTotalPremium();
+  const uw = parseFloat(document.getElementById('uwShare').value) || 0;
+  const ag = parseFloat(document.getElementById('agentShare').value) || 0;
+
+  if (total > 0) {
+    document.getElementById('uwPct').value = ((uw / total) * 100).toFixed(1);
+    document.getElementById('agentPct').value = ((ag / total) * 100).toFixed(1);
+  }
+  showSplitStatus(uw, ag, total);
+}
+
+function calcSplitFromPct(who) {
+  const total = getTotalPremium();
+  if (who === 'uw') {
+    const pct = parseFloat(document.getElementById('uwPct').value) || 0;
+    const val = (pct / 100) * total;
+    document.getElementById('uwShare').value = val.toFixed(2);
+  } else {
+    const pct = parseFloat(document.getElementById('agentPct').value) || 0;
+    const val = (pct / 100) * total;
+    document.getElementById('agentShare').value = val.toFixed(2);
+  }
+  const uw = parseFloat(document.getElementById('uwShare').value) || 0;
+  const ag = parseFloat(document.getElementById('agentShare').value) || 0;
+  showSplitStatus(uw, ag, total);
+}
+
+function showSplitStatus(uw, ag, total) {
+  const remainder = total - uw - ag;
+  const remInfo = document.getElementById('splitRemainderInfo');
+  const errBox = document.getElementById('splitError');
+  if (remainder < -0.01) {
+    errBox.style.display = 'block'; remInfo.style.display = 'none';
+  } else {
+    errBox.style.display = 'none';
+    if (remainder > 0.01) {
+      document.getElementById('splitRemainder').textContent = remainder.toFixed(2);
+      remInfo.style.display = 'block';
+    } else {
+      remInfo.style.display = 'none';
+    }
+  }
+}
+
+function getTotalPremium() {
+  return (parseFloat(document.getElementById('ownerPremium').value) || 0) +
+         (parseFloat(document.getElementById('loanPremium').value) || 0) +
+         (parseFloat(document.getElementById('endorsements').value) || 0) +
+         (parseFloat(document.getElementById('otherPremium').value) || 0);
+}
+
+// ====== DYNAMIC ROWS ======
+let recipientCount = 0, feeCount = 0, commCount = 0, recCount = 0, discCount = 0;
+
+function addRecipient() {
+  recipientCount++;
+  const div = document.createElement('div');
+  div.className = 'fee-row';
+  div.id = 'recip' + recipientCount;
+  div.innerHTML = `<input type="text" placeholder="Amount ($)" style="max-width:100px;" class="recip-amt">
+    <input type="text" placeholder="To Whom" style="flex:1;min-width:120px;" class="recip-who">
+    <input type="text" placeholder="For Services" style="flex:1;min-width:120px;" class="recip-svc">
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:1.1rem;">&times;</button>`;
+  document.getElementById('otherRecipients').appendChild(div);
+}
+
+function addAgentFee() {
+  feeCount++;
+  const div = document.createElement('div');
+  div.className = 'fee-row';
+  div.innerHTML = `<input type="text" placeholder="Fee description" style="flex:1;min-width:200px;" class="afee-desc">
+    <input type="number" placeholder="$0.00" style="max-width:100px;" class="afee-amt" step="0.01">
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:1.1rem;">&times;</button>`;
+  document.getElementById('agentFees').appendChild(div);
+}
+
+function addCommission() {
+  commCount++;
+  const div = document.createElement('div');
+  div.className = 'fee-row';
+  div.innerHTML = `<input type="text" placeholder="Recipient name" style="flex:1;min-width:150px;" class="comm-name">
+    <input type="number" placeholder="$0.00" style="max-width:100px;" class="comm-amt" step="0.01">
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:1.1rem;">&times;</button>`;
+  document.getElementById('commissions').appendChild(div);
+}
+
+function addRecording() {
+  recCount++;
+  const div = document.createElement('div');
+  div.className = 'fee-row';
+  div.innerHTML = `<input type="text" placeholder="Document name" style="flex:1;min-width:150px;" class="rec-doc">
+    <input type="number" placeholder="$0.00" style="max-width:100px;" class="rec-fee" step="0.01">
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:1.1rem;">&times;</button>`;
+  document.getElementById('recordings').appendChild(div);
+}
+
+function addOtherDisc() {
+  discCount++;
+  const div = document.createElement('div');
+  div.className = 'fee-row';
+  div.innerHTML = `<input type="text" placeholder="Charge name" style="flex:1;min-width:150px;" class="disc-name">
+    <input type="text" placeholder="Details" style="flex:1;min-width:150px;" class="disc-detail">
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:1.1rem;">&times;</button>`;
+  document.getElementById('otherDisclosures').appendChild(div);
+}
+
+// ====== SUMMARY ======
+function esc(s) { const d = document.createElement('div'); d.textContent = s || '—'; return d.innerHTML; }
+
+function buildSummary() {
+  const total = getTotalPremium();
+  const uw = parseFloat(document.getElementById('uwShare').value) || 0;
+  const ag = parseFloat(document.getElementById('agentShare').value) || 0;
+
+  let html = '';
+  html += '<tr class="section-header"><td colspan="2">Closing &amp; Transaction</td></tr>';
+  html += `<tr><td>GF #</td><td>${esc(document.getElementById('gfNumber').value)}</td></tr>`;
+  html += `<tr><td>Closing Date</td><td>${esc(document.getElementById('closingDate').value)}</td></tr>`;
+  html += `<tr><td>Property</td><td>${esc(document.getElementById('propertyAddr').value)}</td></tr>`;
+  html += `<tr><td>Sales Price</td><td>$${(parseFloat(document.getElementById('salesPrice').value)||0).toFixed(2)}</td></tr>`;
+  html += `<tr><td>Loan Amount</td><td>$${(parseFloat(document.getElementById('loanAmount').value)||0).toFixed(2)}</td></tr>`;
+
+  html += '<tr class="section-header"><td colspan="2">Parties</td></tr>';
+  html += `<tr><td>Borrower(s)</td><td>${esc(document.getElementById('borrower1').value)}${document.getElementById('borrower2').value ? ', ' + esc(document.getElementById('borrower2').value) : ''}</td></tr>`;
+  html += `<tr><td>Seller(s)</td><td>${esc(document.getElementById('seller1').value)}${document.getElementById('seller2').value ? ', ' + esc(document.getElementById('seller2').value) : ''}</td></tr>`;
+  html += `<tr><td>Lender</td><td>${esc(document.getElementById('lenderName').value)}</td></tr>`;
+  html += `<tr><td>Settlement Agent</td><td>${esc(document.getElementById('agentName').value)}</td></tr>`;
+
+  html += '<tr class="section-header"><td colspan="2">Title Insurance Premiums</td></tr>';
+  html += `<tr><td>Owner's Policy</td><td>$${(parseFloat(document.getElementById('ownerPremium').value)||0).toFixed(2)}</td></tr>`;
+  html += `<tr><td>Loan Policy</td><td>$${(parseFloat(document.getElementById('loanPremium').value)||0).toFixed(2)}</td></tr>`;
+  html += `<tr><td>Endorsements</td><td>$${(parseFloat(document.getElementById('endorsements').value)||0).toFixed(2)}</td></tr>`;
+  html += `<tr><td>Other</td><td>$${(parseFloat(document.getElementById('otherPremium').value)||0).toFixed(2)}</td></tr>`;
+  html += `<tr><td><strong>Total Premium</strong></td><td><strong>$${total.toFixed(2)}</strong></td></tr>`;
+
+  html += '<tr class="section-header"><td colspan="2">Premium Split</td></tr>';
+  html += `<tr><td>Underwriter</td><td>$${uw.toFixed(2)} (${total>0?((uw/total)*100).toFixed(1):'0'}%)</td></tr>`;
+  html += `<tr><td>Agent Retains</td><td>$${ag.toFixed(2)} (${total>0?((ag/total)*100).toFixed(1):'0'}%)</td></tr>`;
+  const rem = total - uw - ag;
+  if (rem > 0.01) html += `<tr><td>Other Parties</td><td>$${rem.toFixed(2)}</td></tr>`;
+
+  // Agent fees
+  const afees = document.querySelectorAll('#agentFees .fee-row');
+  if (afees.length) {
+    html += '<tr class="section-header"><td colspan="2">Fees Paid to Settlement Agent</td></tr>';
+    afees.forEach(r => {
+      const desc = r.querySelector('.afee-desc')?.value || '';
+      const amt = parseFloat(r.querySelector('.afee-amt')?.value) || 0;
+      if (desc) html += `<tr><td>${esc(desc)}</td><td>$${amt.toFixed(2)}</td></tr>`;
+    });
+  }
+
+  // Commissions
+  const comms = document.querySelectorAll('#commissions .fee-row');
+  if (comms.length) {
+    html += '<tr class="section-header"><td colspan="2">RE Commission Disbursement</td></tr>';
+    comms.forEach(r => {
+      const name = r.querySelector('.comm-name')?.value || '';
+      const amt = parseFloat(r.querySelector('.comm-amt')?.value) || 0;
+      if (name) html += `<tr><td>${esc(name)}</td><td>$${amt.toFixed(2)}</td></tr>`;
+    });
+  }
+
+  document.getElementById('summaryTable').innerHTML = html;
+}
+
+// Init: add one agent fee row
+addAgentFee();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//TDI Title Agent Deadlines//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:TDI Title Agent Reporting Deadlines
+X-WR-CALDESC:Texas Department of Insurance reporting deadlines for title insurance agents. Includes annual data call, escrow audit, Form T-S1, and CE reminders with 1- and 2-week advance warnings.
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260301
+DTEND;VALUE=DATE:20260302
+RRULE:FREQ=YEARLY
+SUMMARY:TDI Data Call — Form & Instructions Available
+DESCRIPTION:The TDI annual title insurance agent data call form and instructions are typically posted by March 1.\n\nUse this time to begin gathering your calendar-year data.\n\n📋 Data Call Page: https://www.tdi.texas.gov/company/data-collection/pc-data-call-title-agents/dc-title-agents.html\n\n📖 General Data Call Info: https://www.tdi.texas.gov/company/data-collection/dcttlagt.html\n\n📧 Questions: PCDataCallTitle@tdi.texas.gov | 512-676-6680
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-datacall-available@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260417
+DTEND;VALUE=DATE:20260418
+RRULE:FREQ=YEARLY
+SUMMARY:📢 TDI Data Call Due in 2 Weeks
+DESCRIPTION:REMINDER: Your TDI title agent data call report and affidavit are due May 1 — two weeks from today.\n\nBegin finalizing your report. The form must be submitted in XML format using the "SUBMIT BY EMAIL" button.\n\n📋 Data Call Page & Forms: https://www.tdi.texas.gov/company/data-collection/pc-data-call-title-agents/dc-title-agents.html\n\n📖 General Data Call Info: https://www.tdi.texas.gov/company/data-collection/dcttlagt.html\n\n📧 Submit to: PCDataCallTitle@tdi.texas.gov\n📞 512-676-6680
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-datacall-2week@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260424
+DTEND;VALUE=DATE:20260425
+RRULE:FREQ=YEARLY
+SUMMARY:⚠️ TDI Data Call Due in 1 Week
+DESCRIPTION:REMINDER: Your TDI title agent data call report and affidavit are due May 1 — one week from today. No extensions will be accepted.\n\nIf you anticipate problems with submission, contact TDI immediately.\n\n📋 Data Call Page & Forms: https://www.tdi.texas.gov/company/data-collection/pc-data-call-title-agents/dc-title-agents.html\n\n📖 General Data Call Info: https://www.tdi.texas.gov/company/data-collection/dcttlagt.html\n\n📧 Submit to: PCDataCallTitle@tdi.texas.gov\n📞 512-676-6680
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-datacall-1week@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260501
+DTEND;VALUE=DATE:20260502
+RRULE:FREQ=YEARLY
+SUMMARY:🔴 TDI Data Call Report & Affidavit DUE
+DESCRIPTION:DEADLINE: Submit your annual title insurance agent data call report and affidavit to TDI today.\n\n⚠️ No extensions will be accepted. Failure to respond may result in referral to TDI enforcement and disciplinary action.\n\nThe reporting form must be submitted in XML format using the "SUBMIT BY EMAIL" button as described in the instructions.\n\n📋 Data Call Page & Forms: https://www.tdi.texas.gov/company/data-collection/pc-data-call-title-agents/dc-title-agents.html\n\n📖 General Data Call Info: https://www.tdi.texas.gov/company/data-collection/dcttlagt.html\n\n📧 Submit to: PCDataCallTitle@tdi.texas.gov\n📞 512-676-6693 (Property & Casualty Actuarial Office)
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-datacall-due@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260317
+DTEND;VALUE=DATE:20260318
+RRULE:FREQ=YEARLY
+SUMMARY:📢 Escrow/Trust Account Audit Due in 2 Weeks (Calendar-Year Agents)
+DESCRIPTION:REMINDER: For calendar-year agents, your annual escrow/trust account audit is due March 31 — two weeks from today.\n\nEnsure your independent CPA audit is on track for timely submission.\n\n📖 Audit Guidelines: https://www.tdi.texas.gov/title/documents/Guidelines_1.pdf\n\n📋 Title Agent Rules (Section S.1): https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Questions: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-escrow-audit-2week@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260324
+DTEND;VALUE=DATE:20260325
+RRULE:FREQ=YEARLY
+SUMMARY:⚠️ Escrow/Trust Account Audit Due in 1 Week (Calendar-Year Agents)
+DESCRIPTION:REMINDER: For calendar-year agents, your annual escrow/trust account audit is due March 31 — one week from today.\n\nFinalize your independent CPA audit for submission.\n\n📖 Audit Guidelines: https://www.tdi.texas.gov/title/documents/Guidelines_1.pdf\n\n📋 Title Agent Rules (Section S.1): https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Questions: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-escrow-audit-1week@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260331
+DTEND;VALUE=DATE:20260401
+RRULE:FREQ=YEARLY
+SUMMARY:🔴 Escrow/Trust Account Audit Due (Calendar-Year Agents)
+DESCRIPTION:DEADLINE: For agents with a calendar-year fiscal year, the annual audit of escrow/trust accounts is due today (within 90 days of fiscal year-end).\n\n⚠️ If your fiscal year does not end December 31, adjust this deadline accordingly (90 days after your fiscal year-end).\n\nThe audit must be conducted by an independent CPA in accordance with TDI guidelines.\n\n📖 Audit Guidelines: https://www.tdi.texas.gov/title/documents/Guidelines_1.pdf\n\n📋 Title Agent Rules (Section S.1): https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Questions: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-escrow-audit-due@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260916
+DTEND;VALUE=DATE:20260917
+RRULE:FREQ=YEARLY
+SUMMARY:📢 Form T-S1 Due in 2 Weeks
+DESCRIPTION:REMINDER: Form T-S1 (Title Agent's Unencumbered Assets Certification) is due September 30 — two weeks from today.\n\nThe filing window opened September 1. Begin preparing your certification if you haven't already.\n\n📄 Form T-S1 (PDF): https://www.tdi.texas.gov/forms/pctitle/pc411form_t-s1.pdf\n\n📋 Administrative Rule S.1: https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Submit to: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-ts1-2week@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260923
+DTEND;VALUE=DATE:20260924
+RRULE:FREQ=YEARLY
+SUMMARY:⚠️ Form T-S1 Due in 1 Week
+DESCRIPTION:REMINDER: Form T-S1 (Unencumbered Assets Certification) is due September 30 — one week from today.\n\n📄 Form T-S1 (PDF): https://www.tdi.texas.gov/forms/pctitle/pc411form_t-s1.pdf\n\n📋 Administrative Rule S.1: https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Submit to: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-ts1-1week@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260930
+DTEND;VALUE=DATE:20261001
+RRULE:FREQ=YEARLY
+SUMMARY:🔴 Form T-S1 — Unencumbered Assets Certification DUE
+DESCRIPTION:DEADLINE: Submit Form T-S1 (Title Agent's Unencumbered Assets Certification) to TDI today.\n\nThis form certifies that your agency maintains the required unencumbered assets per Administrative Rule S.1.\n\n📄 Form T-S1 (PDF): https://www.tdi.texas.gov/forms/pctitle/pc411form_t-s1.pdf\n\n📋 Administrative Rule S.1: https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Submit to: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-ts1-due@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260901
+DTEND;VALUE=DATE:20260902
+RRULE:FREQ=YEARLY
+SUMMARY:Form T-S1 Filing Window Opens
+DESCRIPTION:The filing window for Form T-S1 (Title Agent's Unencumbered Assets Certification) is now open. Submit between September 1 and September 30.\n\nForm T-S1 certifies that your agency meets the unencumbered asset requirements under TDI Administrative Rule S.1.\n\n📄 Form T-S1 (PDF): https://www.tdi.texas.gov/forms/pctitle/pc411form_t-s1.pdf\n\n📋 Administrative Rule S.1: https://www.tdi.texas.gov/title/titlem6s1.html\n\n📧 Submit to: TitleExaminations@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-ts1-open@tdi-title-agent-deadlines
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260115
+DTEND;VALUE=DATE:20260116
+RRULE:FREQ=YEARLY
+SUMMARY:Annual CE Status Check — Title Agent License
+DESCRIPTION:ANNUAL REMINDER: Check your continuing education (CE) status and license expiration date.\n\nTitle agents must complete 10 hours of CE every 2 years, including 2 hours of ethics/consumer protection. At least half must be in classroom or webinar format.\n\nVerify your CE transcript and expiration date on the Sircon website.\n\n📖 TDI CE Information: https://www.tdi.texas.gov/agent/agcehome.html\n\n📋 Title Agent License Management: https://www.tdi.texas.gov/agent/title-manage.html\n\n📧 License questions: license@tdi.texas.gov
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+UID:tdi-ce-check@tdi-title-agent-deadlines
+END:VEVENT
+END:VCALENDAR

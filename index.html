@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTIGA — Title Agent Compliance Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
+
+  .header { background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%); color: #fff; padding: 32px 32px 28px; text-align: center; }
+  .header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+  .header .subtitle { font-size: 1.05rem; opacity: 0.85; max-width: 650px; margin: 0 auto 16px; }
+  .header .tagline { font-size: 0.82rem; opacity: 0.6; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 28px 16px; }
+
+  /* Quick-Access Cards */
+  .quick-access { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 36px; }
+  @media (max-width: 640px) { .quick-access { grid-template-columns: 1fr; } }
+
+  .qa-card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); padding: 22px 24px; text-decoration: none; color: inherit;
+    border-left: 5px solid #d1d5db; transition: all 0.25s; position: relative; overflow: hidden; cursor: pointer; display: block; }
+  .qa-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .qa-card.live { border-left-color: #16a34a; }
+  .qa-card.coming { border-left-color: #ca8a04; }
+  .qa-card .qa-badge { position: absolute; top: 12px; right: 14px; font-size: 0.68rem; font-weight: 700; padding: 2px 10px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .qa-badge.live-badge { background: #dcfce7; color: #166534; }
+  .qa-badge.soon-badge { background: #fef3c7; color: #92400e; }
+  .qa-card h3 { font-size: 1.05rem; color: #1a3a5c; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .qa-card h3 .icon { font-size: 1.2rem; }
+  .qa-card .qa-desc { font-size: 0.85rem; color: #6b7280; margin-bottom: 8px; }
+  .qa-card .qa-freq { font-size: 0.78rem; font-weight: 600; color: #2d6a9f; }
+
+  /* Calendar Section */
+  .section-title { font-size: 1.25rem; font-weight: 700; color: #1a3a5c; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title .icon { font-size: 1.3rem; }
+
+  .calendar-wrapper { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 24px 28px; margin-bottom: 36px; }
+
+  .cal-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .cal-month-label { font-size: 1.15rem; font-weight: 700; color: #1a3a5c; }
+  .cal-btn { background: #e5e7eb; border: none; border-radius: 8px; width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .cal-btn:hover { background: #d1d5db; }
+  .cal-nav { display: flex; gap: 8px; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-day-header { font-size: 0.72rem; font-weight: 700; color: #6b7280; text-transform: uppercase; padding: 6px 0; }
+  .cal-day { padding: 8px 4px; border-radius: 8px; font-size: 0.85rem; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; position: relative; cursor: default; }
+  .cal-day.empty { visibility: hidden; }
+  .cal-day.today { background: #eff6ff; font-weight: 700; }
+  .cal-day .day-num { font-weight: 600; }
+  .cal-day .cal-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .cal-dot.urgent { background: #dc2626; }
+  .cal-dot.warning { background: #ca8a04; }
+  .cal-dot.info { background: #2d6a9f; }
+  .cal-dot.green { background: #16a34a; }
+
+  .cal-day.has-deadline { cursor: pointer; }
+  .cal-day.has-deadline:hover { background: #f0f7ff; }
+
+  /* Upcoming Deadlines List */
+  .deadline-list { margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+  .deadline-list h3 { font-size: 0.95rem; font-weight: 700; color: #1a3a5c; margin-bottom: 12px; }
+
+  .dl-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 10px; margin-bottom: 8px; text-decoration: none; color: inherit; transition: background 0.2s; cursor: pointer; }
+  .dl-item:hover { background: #f8fafc; }
+  .dl-item .dl-date { min-width: 90px; text-align: center; }
+  .dl-item .dl-date .dl-month { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .dl-item .dl-date .dl-day-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+  .dl-item .dl-info { flex: 1; }
+  .dl-item .dl-info .dl-name { font-weight: 700; font-size: 0.95rem; color: #1a3a5c; }
+  .dl-item .dl-info .dl-detail { font-size: 0.82rem; color: #6b7280; }
+  .dl-item .dl-countdown { text-align: right; min-width: 80px; }
+  .dl-item .dl-countdown .dl-days { font-size: 1.2rem; font-weight: 800; }
+  .dl-item .dl-countdown .dl-label { font-size: 0.7rem; color: #6b7280; text-transform: uppercase; }
+  .dl-days.danger { color: #dc2626; }
+  .dl-days.warning { color: #ca8a04; }
+  .dl-days.ok { color: #16a34a; }
+  .dl-days.past { color: #9ca3af; }
+  .dl-item .dl-arrow { font-size: 1.1rem; color: #9ca3af; margin-left: 4px; }
+  .dl-item.has-link .dl-arrow { color: #2d6a9f; }
+
+  /* Comprehensive Forms List */
+  .forms-directory { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 28px; margin-bottom: 36px; }
+
+  .fd-category { margin-bottom: 28px; }
+  .fd-category:last-child { margin-bottom: 0; }
+  .fd-cat-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid #e5e7eb; }
+
+  .fd-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; margin-bottom: 4px; transition: background 0.2s; }
+  .fd-row:hover { background: #f8fafc; }
+  .fd-row .fd-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .fd-icon.periodic { background: #eff6ff; }
+  .fd-icon.transaction { background: #fef3c7; }
+  .fd-row .fd-detail { flex: 1; }
+  .fd-row .fd-detail .fd-name { font-weight: 700; font-size: 0.95rem; color: #1a3a5c; }
+  .fd-row .fd-detail .fd-description { font-size: 0.82rem; color: #6b7280; }
+  .fd-row .fd-meta { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .fd-row .fd-frequency { font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 10px; }
+  .fd-frequency.q { background: #eff6ff; color: #1e40af; }
+  .fd-frequency.a { background: #f0fdf4; color: #166534; }
+  .fd-frequency.t { background: #fef3c7; color: #854d0e; }
+  .fd-row .fd-link { display: inline-block; font-size: 0.78rem; font-weight: 600; color: #2d6a9f; text-decoration: none; padding: 4px 12px; border: 1.5px solid #2d6a9f; border-radius: 6px; transition: all 0.2s; }
+  .fd-row .fd-link:hover { background: #2d6a9f; color: #fff; }
+  .fd-row .fd-link.coming-soon { border-color: #d1d5db; color: #9ca3af; cursor: default; }
+  .fd-row .fd-link.coming-soon:hover { background: transparent; color: #9ca3af; }
+  .fd-row .fd-link.external { border-color: #6b7280; color: #6b7280; }
+  .fd-row .fd-link.external:hover { background: #6b7280; color: #fff; }
+
+  /* Complexity Badges */
+  .complexity { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
+  .complexity.low { background: #dcfce7; color: #166534; }
+  .complexity.med { background: #fef3c7; color: #92400e; }
+  .complexity.high { background: #fecaca; color: #991b1b; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 20px; font-size: 0.78rem; color: #9ca3af; }
+  .footer a { color: #2d6a9f; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* Sticky Nav Bar — always visible */
+  body { padding-top: 48px; }
+  .topnav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: #1a3a5c; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 16px; height: 48px; }
+  .topnav a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.8rem; font-weight: 600; padding: 8px 14px;
+    border-radius: 6px; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .topnav a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .topnav a.active { background: rgba(255,255,255,0.18); color: #fff; }
+  .topnav .nav-brand { font-weight: 700; font-size: 0.85rem; color: #fff; margin-right: 8px; opacity: 0.9; }
+  @media (max-width: 640px) {
+    .topnav { gap: 2px; padding: 0 8px; }
+    .topnav a { font-size: 0.72rem; padding: 6px 8px; }
+    .topnav .nav-brand { display: none; }
+  }
+
+  /* Offset for sticky nav when jumping to anchors */
+  .section-anchor { scroll-margin-top: 60px; }
+
+  @media print { body { background: #fff; } .cal-controls .cal-nav { display: none; } .topnav { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- Sticky Top Nav -->
+<nav class="topnav" id="topnav">
+  <span class="nav-brand">TTIGA</span>
+  <a href="#tools-section">&#9889; Tools</a>
+  <a href="#calendar-section">&#128197; Calendar</a>
+  <a href="#directory-section">&#128218; Directory</a>
+  <a href="tdi-deadlines.ics" download title="Download .ics calendar file">&#128229; .ics</a>
+</nav>
+
+<div class="header" id="pageHeader">
+  <h1>TTIGA Title Agent Compliance Hub</h1>
+  <div class="subtitle">Your central resource for TDI/TTIGA form filing — deadlines, interactive tools, and workflow guides.</div>
+  <div class="tagline">Texas Title Insurance Guaranty Association</div>
+</div>
+
+<div class="container">
+
+  <!-- Quick Access Cards -->
+  <h2 class="section-title section-anchor" id="tools-section"><span class="icon">&#9889;</span> Quick Access — Interactive Tools</h2>
+  <div class="quick-access">
+    <a class="qa-card live" href="form-t-g1.html">
+      <span class="qa-badge live-badge">Live</span>
+      <h3><span class="icon">&#128176;</span> Form T-G1 — Guaranty Fee Tool</h3>
+      <div class="qa-desc">Step-by-step wizard for calculating and remitting quarterly policy guaranty fees to TTIGA. Auto-calculates fees, validates your entries, and generates a print-ready summary.</div>
+      <div class="qa-freq">Quarterly &bull; Due 30 days after quarter end</div>
+    </a>
+    <a class="qa-card live" href="form-t-s5.html">
+      <span class="qa-badge live-badge">Live</span>
+      <h3><span class="icon">&#128203;</span> Form T-S5 — Tax Certification Guide</h3>
+      <div class="qa-desc">Visual workflow guide with deadline calculator, decision tree (employees vs. no employees), step-by-step timeline, and interactive checklist for quarterly tax certification.</div>
+      <div class="qa-freq">Quarterly &bull; Due 30 days after quarter end</div>
+    </a>
+    <a class="qa-card live" href="form-t-64.html">
+      <span class="qa-badge live-badge">Live</span>
+      <h3><span class="icon">&#128196;</span> Form T-64 — Texas Disclosure Tool</h3>
+      <div class="qa-desc">6-step wizard for completing the per-transaction Texas Disclosure. Auto-calculates premium totals, validates the premium split, and flags the most common violations (32 agencies cited in FY26 Q1).</div>
+      <div class="qa-freq">Per Transaction</div>
+    </a>
+    <a class="qa-card live" href="form-pc150.html">
+      <span class="qa-badge live-badge">Live</span>
+      <h3><span class="icon">&#128202;</span> Form PC150 — Escrow Audit Guide</h3>
+      <div class="qa-desc">Interactive walkthrough of the 13-page annual escrow audit report and all 8 exhibits (A-H). Includes preparation timeline, exhibit-by-exhibit guide, and pre-filing checklist.</div>
+      <div class="qa-freq">Annually &bull; Due March 31</div>
+    </a>
+  </div>
+
+  <!-- Calendar Section -->
+  <h2 class="section-title section-anchor" id="calendar-section"><span class="icon">&#128197;</span> Filing Deadline Calendar</h2>
+  <div style="background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,0.06);padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div style="flex:1;min-width:200px;">
+      <strong style="font-size:0.95rem;color:#1a3a5c;">&#128197; Subscribe to Deadline Reminders</strong>
+      <div style="font-size:0.82rem;color:#6b7280;">Download the .ics calendar file to add all TDI/TTIGA filing deadlines (with 1- and 2-week advance reminders) to Outlook, Google Calendar, or Apple Calendar.</div>
+    </div>
+    <a href="tdi-deadlines.ics" download style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;background:#2d6a9f;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.9rem;white-space:nowrap;transition:background 0.2s;">
+      &#128229; Download Calendar (.ics)
+    </a>
+  </div>
+  <div class="calendar-wrapper">
+    <div class="cal-controls">
+      <div class="cal-nav">
+        <button class="cal-btn" onclick="changeMonth(-1)">&#9664;</button>
+      </div>
+      <div class="cal-month-label" id="calMonthLabel"></div>
+      <div class="cal-nav">
+        <button class="cal-btn" onclick="changeMonth(1)">&#9654;</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+
+    <!-- Upcoming Deadlines -->
+    <div class="deadline-list">
+      <h3>Upcoming Deadlines</h3>
+      <div id="deadlineList"></div>
+    </div>
+  </div>
+
+  <!-- Comprehensive Forms Directory -->
+  <h2 class="section-title section-anchor" id="directory-section"><span class="icon">&#128218;</span> Complete Forms Directory</h2>
+  <div class="forms-directory">
+
+    <!-- Periodic Filings -->
+    <div class="fd-category">
+      <div class="fd-cat-label">Periodic Filings — Quarterly &amp; Annual</div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128176;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Form T-G1 — Policy Guaranty Fee Remittance</div>
+          <div class="fd-description">Report policy count and remit guaranty fees to TTIGA. Includes certification of accuracy by agency principal.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency q">Quarterly</span>
+          <span class="complexity low">Low</span>
+          <a class="fd-link" href="form-t-g1.html">Open Tool &#8594;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128203;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Form T-S5 — Quarterly Tax Report Certification</div>
+          <div class="fd-description">Certify quarterly state tax obligations including occupancy tax, franchise tax, and payroll/unemployment tax (if applicable).</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency q">Quarterly</span>
+          <span class="complexity low">Low</span>
+          <a class="fd-link" href="form-t-s5.html">Open Guide &#8594;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128196;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Form T-S1 — Unencumbered Assets Certification</div>
+          <div class="fd-description">Annual certification that the title agency maintains minimum net assets free of liens or encumbrances, per TDI requirements.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency a">Annual</span>
+          <span class="complexity low">Low</span>
+          <a class="fd-link coming-soon" title="Interactive tool coming soon">Coming Soon</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128202;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Form PC150 — Annual Escrow Accounting Audit Report</div>
+          <div class="fd-description">Comprehensive 13-page report with 8 exhibits (A-H) covering trust account reconciliation, outstanding checks, receipts, and disbursements.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency a">Annual</span>
+          <span class="complexity high">High</span>
+          <a class="fd-link" href="form-pc150.html">Open Guide &#8594;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128200;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Experience Report — Annual Statistical Data Call</div>
+          <div class="fd-description">Annual report of premium volume, claims data, and loss experience submitted to TDI for rate-making purposes.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency a">Annual</span>
+          <span class="complexity med">Medium</span>
+          <a class="fd-link external" href="https://www.tdi.texas.gov/title/titlerpt.html" target="_blank" rel="noopener">TDI Info &#8599;</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-Transaction Forms -->
+    <div class="fd-category">
+      <div class="fd-cat-label">Per-Transaction Forms — Filed with Each Closing</div>
+
+      <div class="fd-row">
+        <div class="fd-icon transaction">&#128196;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Form T-64 — Texas Title Insurance Disclosure</div>
+          <div class="fd-description">Mandatory disclosure and privacy notice provided to consumers at closing. Must include premium breakdown, agent information, and complaint procedures.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency t">Per Transaction</span>
+          <span class="complexity med">Medium</span>
+          <a class="fd-link" href="form-t-64.html">Open Tool &#8594;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon transaction">&#128221;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Form T-00 — Verification of Services Rendered</div>
+          <div class="fd-description">Itemized verification of title services performed, broken into search, examination, and closing/settlement categories.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency t">Per Transaction</span>
+          <span class="complexity low">Low</span>
+          <a class="fd-link external" href="https://www.tdi.texas.gov/title/titlelicform.html" target="_blank" rel="noopener">TDI Form &#8599;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon transaction">&#128209;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Settlement Statement (HUD-1 / ALTA)</div>
+          <div class="fd-description">Detailed accounting of all charges and credits to buyer and seller. Most-cited violation area — 52 of 76 agencies (68%) had discrepancies in FY26 Q1.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency t">Per Transaction</span>
+          <span class="complexity high">High</span>
+          <a class="fd-link external" href="https://www.tdi.texas.gov/title/titlelicform.html" target="_blank" rel="noopener">TDI Info &#8599;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon transaction">&#128200;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Schedule D — Premium Split Disclosure</div>
+          <div class="fd-description">Disclosure of how the title insurance premium is split between the title agent and the underwriter. 39 of 76 agencies cited for violations.</div>
+        </div>
+        <div class="fd-meta">
+          <span class="fd-frequency t">Per Transaction</span>
+          <span class="complexity med">Medium</span>
+          <a class="fd-link external" href="https://www.tdi.texas.gov/title/titlelicform.html" target="_blank" rel="noopener">TDI Info &#8599;</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reference / Other -->
+    <div class="fd-category">
+      <div class="fd-cat-label">Reference &amp; Resources</div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128214;</div>
+        <div class="fd-detail">
+          <div class="fd-name">TDI Title Agent Forms Library</div>
+          <div class="fd-description">Complete collection of all TDI title insurance forms, applications, and instructions available for download.</div>
+        </div>
+        <div class="fd-meta">
+          <a class="fd-link external" href="https://www.tdi.texas.gov/title/titlelicform.html" target="_blank" rel="noopener">Visit TDI &#8599;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#9878;</div>
+        <div class="fd-detail">
+          <div class="fd-name">Texas Administrative Code — Title Insurance Rules</div>
+          <div class="fd-description">Title 28, Part 1, Chapter 9 of the Texas Administrative Code governing title insurance agent requirements.</div>
+        </div>
+        <div class="fd-meta">
+          <a class="fd-link external" href="https://texreg.sos.state.tx.us/public/readtac$ext.ViewTAC?tac_view=4&ti=28&pt=1&ch=9" target="_blank" rel="noopener">View Rules &#8599;</a>
+        </div>
+      </div>
+
+      <div class="fd-row">
+        <div class="fd-icon periodic">&#128218;</div>
+        <div class="fd-detail">
+          <div class="fd-name">TTIGA Title Agent Compliance Report</div>
+          <div class="fd-description">Comprehensive analysis of violation patterns, form complexity assessments, and recommendations for reducing compliance errors.</div>
+        </div>
+        <div class="fd-meta">
+          <a class="fd-link" href="ttiga-compliance-report.docx">Open Report &#8594;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  &copy; 2026 TTIGA &mdash; Texas Title Insurance Guaranty Association &bull;
+  <a href="https://www.ttiga.org" target="_blank" rel="noopener">ttiga.org</a> &bull;
+  <a href="https://www.tdi.texas.gov/title/" target="_blank" rel="noopener">TDI Title Division</a>
+</div>
+
+<script>
+// ====== DEADLINE DATA ======
+// All deadlines for the current and next fiscal year
+// Quarterly deadlines: 30 days after quarter end (Jan 30, Apr 30, Jul 30, Oct 30)
+// Annual deadlines: PC150 = Mar 31, T-S1 = per TDI, Experience Report = Mar 1 (varies)
+
+function generateDeadlines() {
+  const year = new Date().getFullYear();
+  const deadlines = [];
+
+  // Generate for current year and next year
+  for (let y = year; y <= year + 1; y++) {
+    // T-G1 & T-S5 quarterly deadlines (Q4 prev year due Jan 30, Q1 due Apr 30, Q2 due Jul 30, Q3 due Oct 30)
+    const quarters = [
+      { q: 'Q4 ' + (y-1), due: new Date(y, 0, 30), months: 'Oct–Dec ' + (y-1) },
+      { q: 'Q1 ' + y, due: new Date(y, 3, 30), months: 'Jan–Mar ' + y },
+      { q: 'Q2 ' + y, due: new Date(y, 6, 30), months: 'Apr–Jun ' + y },
+      { q: 'Q3 ' + y, due: new Date(y, 9, 30), months: 'Jul–Sep ' + y },
+    ];
+
+    quarters.forEach(qtr => {
+      deadlines.push({
+        date: qtr.due,
+        name: 'Form T-G1 — Guaranty Fee',
+        detail: qtr.q + ' (' + qtr.months + ')',
+        form: 'T-G1',
+        link: 'form-t-g1.html',
+        color: 'info'
+      });
+      deadlines.push({
+        date: qtr.due,
+        name: 'Form T-S5 — Tax Certification',
+        detail: qtr.q + ' (' + qtr.months + ')',
+        form: 'T-S5',
+        link: 'form-t-s5.html',
+        color: 'info'
+      });
+    });
+
+    // Annual deadlines
+    deadlines.push({
+      date: new Date(y, 2, 1),  // Mar 1
+      name: 'Experience Report — Annual Data Call',
+      detail: 'Reporting Year ' + (y-1),
+      form: 'EXP',
+      link: null,
+      color: 'green'
+    });
+    deadlines.push({
+      date: new Date(y, 2, 31),  // Mar 31
+      name: 'Form PC150 — Escrow Audit Report',
+      detail: 'Fiscal Year ' + (y-1),
+      form: 'PC150',
+      link: null,
+      color: 'warning'
+    });
+    deadlines.push({
+      date: new Date(y, 3, 15),  // Apr 15
+      name: 'Form T-S1 — Unencumbered Assets',
+      detail: 'Annual Certification ' + y,
+      form: 'T-S1',
+      link: null,
+      color: 'green'
+    });
+  }
+
+  return deadlines.sort((a, b) => a.date - b.date);
+}
+
+const ALL_DEADLINES = generateDeadlines();
+
+// ====== CALENDAR ======
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function renderCalendar() {
+  const label = document.getElementById('calMonthLabel');
+  label.textContent = MONTH_NAMES[currentMonth] + ' ' + currentYear;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  // Day headers
+  DAY_NAMES.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-day-header';
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const today = new Date();
+
+  // Empty cells
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day empty';
+    grid.appendChild(el);
+  }
+
+  // Days
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div');
+    const thisDate = new Date(currentYear, currentMonth, d);
+    const isToday = (today.getDate() === d && today.getMonth() === currentMonth && today.getFullYear() === currentYear);
+
+    const dayDeadlines = ALL_DEADLINES.filter(dl =>
+      dl.date.getDate() === d && dl.date.getMonth() === currentMonth && dl.date.getFullYear() === currentYear
+    );
+
+    let classes = 'cal-day';
+    if (isToday) classes += ' today';
+    if (dayDeadlines.length > 0) classes += ' has-deadline';
+    el.className = classes;
+
+    let html = '<span class="day-num">' + d + '</span>';
+    if (dayDeadlines.length > 0) {
+      // Show up to 3 dots
+      const shown = dayDeadlines.slice(0, 3);
+      html += '<div style="display:flex;gap:3px;">';
+      shown.forEach(dl => {
+        const daysUntil = Math.ceil((dl.date - today) / 86400000);
+        let dotClass = dl.color;
+        if (daysUntil < 0) dotClass = 'urgent';
+        else if (daysUntil <= 14) dotClass = 'warning';
+        html += '<span class="cal-dot ' + dotClass + '"></span>';
+      });
+      html += '</div>';
+
+      // Tooltip
+      const names = dayDeadlines.map(dl => dl.form).join(', ');
+      el.title = names + ' due ' + MONTH_NAMES[currentMonth] + ' ' + d;
+
+      el.onclick = function() {
+        // Scroll to the deadline in the list
+        const listEl = document.getElementById('deadlineList');
+        if (listEl) listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    }
+
+    el.innerHTML = html;
+    grid.appendChild(el);
+  }
+}
+
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  renderCalendar();
+}
+
+// ====== UPCOMING DEADLINES LIST ======
+function renderDeadlines() {
+  const container = document.getElementById('deadlineList');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // Show next 8 upcoming deadlines (and any overdue in last 30 days)
+  const cutoffPast = new Date(today);
+  cutoffPast.setDate(cutoffPast.getDate() - 30);
+
+  const relevant = ALL_DEADLINES.filter(dl => dl.date >= cutoffPast);
+  const upcoming = relevant.slice(0, 10);
+
+  let html = '';
+  upcoming.forEach(dl => {
+    const daysUntil = Math.ceil((dl.date - today) / 86400000);
+    let countdownClass = 'ok';
+    let countdownText = daysUntil + '';
+    let countdownLabel = 'days left';
+
+    if (daysUntil < 0) { countdownClass = 'danger'; countdownText = Math.abs(daysUntil) + ''; countdownLabel = 'days overdue'; }
+    else if (daysUntil === 0) { countdownClass = 'danger'; countdownText = 'TODAY'; countdownLabel = 'due today'; }
+    else if (daysUntil <= 14) { countdownClass = 'warning'; }
+    else if (daysUntil > 90) { countdownClass = 'past'; }  // far future, muted
+
+    const monthStr = MONTH_NAMES[dl.date.getMonth()].substring(0, 3).toUpperCase();
+    const dayStr = dl.date.getDate();
+    const hasLink = !!dl.link;
+
+    html += '<div class="dl-item' + (hasLink ? ' has-link' : '') + '"' +
+      (hasLink ? ' onclick="window.location.href=\'' + dl.link + '\'"' : '') +
+      ' style="' + (hasLink ? 'cursor:pointer' : 'cursor:default') + '">' +
+      '<div class="dl-date"><div class="dl-month">' + monthStr + '</div><div class="dl-day-num">' + dayStr + '</div></div>' +
+      '<div class="dl-info"><div class="dl-name">' + dl.name + '</div><div class="dl-detail">' + dl.detail + '</div></div>' +
+      '<div class="dl-countdown"><div class="dl-days ' + countdownClass + '">' + countdownText + '</div><div class="dl-label">' + countdownLabel + '</div></div>' +
+      (hasLink ? '<span class="dl-arrow">&#8594;</span>' : '') +
+      '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+// ====== INIT ======
+renderCalendar();
+renderDeadlines();
+
+// ====== NAV: Active Section Highlight + Smooth Scroll ======
+(function() {
+  const sections = ['tools-section', 'calendar-section', 'directory-section'];
+  const navLinks = document.querySelectorAll('#topnav a[href^="#"]');
+
+  let ticking = false;
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      requestAnimationFrame(function() {
+        let activeId = sections[0];
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const el = document.getElementById(sections[i]);
+          if (el && el.getBoundingClientRect().top <= 80) {
+            activeId = sections[i];
+            break;
+          }
+        }
+        navLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+        });
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  navLinks.forEach(a => {
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.getElementById(this.getAttribute('href').slice(1));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTIGA Form T-G1 — Policy Guaranty Fee Remittance</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
+
+  .header { background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%); color: #fff; padding: 24px 32px; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 0.9rem; opacity: 0.85; }
+
+  .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+
+  .step-indicator { display: flex; justify-content: center; gap: 0; margin-bottom: 32px; position: relative; }
+  .step-dot { width: 40px; height: 40px; border-radius: 50%; background: #d1d5db; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: #6b7280; position: relative; z-index: 2; transition: all 0.3s; }
+  .step-dot.active { background: #2d6a9f; color: #fff; box-shadow: 0 0 0 4px rgba(45,106,159,0.2); }
+  .step-dot.done { background: #16a34a; color: #fff; }
+  .step-connector { width: 60px; height: 3px; background: #d1d5db; align-self: center; z-index: 1; transition: background 0.3s; }
+  .step-connector.done { background: #16a34a; }
+
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); padding: 28px 32px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.3rem; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 4px; }
+  .form-group .hint { font-size: 0.78rem; color: #6b7280; margin-bottom: 4px; }
+  .form-group input, .form-group select { width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db; border-radius: 8px;
+    font-size: 0.95rem; transition: border-color 0.2s; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: #2d6a9f; box-shadow: 0 0 0 3px rgba(45,106,159,0.1); }
+  .form-group input.error { border-color: #dc2626; }
+  .form-group .error-msg { color: #dc2626; font-size: 0.78rem; margin-top: 2px; display: none; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
+
+  .info-box { background: #eff6ff; border-left: 4px solid #2d6a9f; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; font-size: 0.85rem; color: #1e40af; }
+  .warning-box { background: #fefce8; border-left: 4px solid #ca8a04; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; font-size: 0.85rem; color: #854d0e; }
+  .success-box { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; font-size: 0.85rem; color: #166534; }
+
+  .calc-display { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; text-align: center; margin: 20px 0; }
+  .calc-display .label { font-size: 0.85rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+  .calc-display .amount { font-size: 2.2rem; font-weight: 800; color: #1a3a5c; margin: 4px 0; }
+  .calc-display .breakdown { font-size: 0.85rem; color: #6b7280; }
+
+  .btn { padding: 12px 28px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #2d6a9f; color: #fff; }
+  .btn-primary:hover { background: #1a3a5c; }
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-group { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+  .checkbox-group { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+  .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #2d6a9f; }
+
+  .deadline-banner { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px; padding: 16px 20px;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+  .deadline-banner .days { font-size: 1.8rem; font-weight: 800; color: #92400e; min-width: 50px; text-align: center; }
+  .deadline-banner .text { font-size: 0.9rem; color: #78350f; }
+  .deadline-banner .text strong { display: block; font-size: 1rem; }
+  .deadline-banner.overdue { background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%); }
+  .deadline-banner.overdue .days { color: #991b1b; }
+  .deadline-banner.overdue .text { color: #991b1b; }
+
+  .hidden { display: none !important; }
+
+  .summary-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .summary-table td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; }
+  .summary-table td:first-child { font-weight: 600; color: #374151; width: 40%; }
+  .summary-table tr:last-child td { border-bottom: 2px solid #1a3a5c; font-weight: 700; }
+
+  .print-area { display: none; }
+  @media print {
+    body { background: #fff; }
+    .header, .step-indicator, .btn-group, .info-box, .warning-box, .deadline-banner { display: none; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    .print-area { display: block; text-align: center; margin-bottom: 20px; }
+    .print-area h2 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Form T-G1 — Policy Guaranty Fee Remittance</h1>
+  <p>Interactive tool for Texas title agents to prepare quarterly guaranty fee reports to TTIGA</p>
+</div>
+
+<div class="container">
+
+  <!-- Deadline Banner -->
+  <div class="deadline-banner" id="deadlineBanner">
+    <div class="days" id="daysLeft">--</div>
+    <div class="text">
+      <strong id="deadlineLabel">Next deadline loading...</strong>
+      <span id="deadlineDetail"></span>
+    </div>
+  </div>
+
+  <!-- Step Indicators -->
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-connector" id="conn1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-connector" id="conn2"></div>
+    <div class="step-dot" id="dot3">3</div>
+    <div class="step-connector" id="conn3"></div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+
+  <!-- STEP 1: Agent Information -->
+  <div id="step1">
+    <div class="card">
+      <h2><span class="icon">1&#xFE0F;&#x20E3;</span> Agent Information</h2>
+      <div class="info-box">
+        This information identifies your agency. If you've used this tool before, your details may be saved in your browser.
+      </div>
+
+      <div class="form-group">
+        <label for="agentName">Name of Reporting Entity *</label>
+        <input type="text" id="agentName" placeholder="e.g., ABC Title Company, LLC">
+        <div class="error-msg" id="agentNameError">Please enter the agent/entity name</div>
+      </div>
+
+      <div class="form-group">
+        <label for="firmId">Firm ID Number *</label>
+        <div class="hint">As shown on your Agent/Direct Operation License</div>
+        <input type="text" id="firmId" placeholder="e.g., 12345">
+        <div class="error-msg" id="firmIdError">Please enter your Firm ID number</div>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Address *</label>
+        <input type="text" id="address" placeholder="Street address">
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="city">City *</label>
+          <input type="text" id="city" placeholder="City">
+        </div>
+        <div class="form-group">
+          <label for="stateZip">State / ZIP *</label>
+          <input type="text" id="stateZip" placeholder="TX 78701">
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" placeholder="(512) 555-0100">
+        </div>
+        <div class="form-group">
+          <label for="fax">Fax</label>
+          <input type="tel" id="fax" placeholder="(512) 555-0101">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="agent@example.com">
+        </div>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="infoChanged">
+        <label for="infoChanged">Check here if any of the information above has changed since your last report</label>
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" id="ceasingOps">
+        <label for="ceasingOps">Check here if you are ceasing operations and this is a final disbursement of funds to TTIGA</label>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="goToStep(2)">Next: Select Quarter &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Quarter Selection & Policy Count -->
+  <div id="step2" class="hidden">
+    <div class="card">
+      <h2><span class="icon">2&#xFE0F;&#x20E3;</span> Quarter & Policy Count</h2>
+
+      <div class="info-box">
+        Select the calendar quarter you are reporting, then enter the total number of owner's and lender's title insurance policies issued during that quarter. Both types of policies count toward the guaranty fee.
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="quarterSelect">Reporting Quarter *</label>
+          <select id="quarterSelect" onchange="updateQuarterDates()">
+            <option value="">Select quarter...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="feeAmount">Guaranty Fee Per Policy ($)</label>
+          <div class="hint">Set by the TTIGA Board of Directors. This tool pre-fills the last known rate — <strong>please verify before submitting.</strong></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="number" id="feeAmount" value="0.50" min="0" step="0.01" style="font-weight:700;max-width:130px;" oninput="calculateFee()">
+            <span id="feeStatusBadge" style="font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:10px;background:#fef3c7;color:#92400e;white-space:nowrap;">Verify Rate</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="quarterDatesRow" style="margin-bottom: 16px;">
+        <div class="form-group">
+          <label>Quarter Beginning</label>
+          <input type="text" id="quarterBegin" readonly style="background: #f3f4f6;">
+        </div>
+        <div class="form-group">
+          <label>Quarter Ending</label>
+          <input type="text" id="quarterEnd" readonly style="background: #f3f4f6;">
+        </div>
+      </div>
+
+      <div class="info-box" id="feeVerifyBox">
+        <strong>&#9888; Verify the guaranty fee rate before submitting.</strong><br>
+        The TTIGA Board sets the per-policy fee and may adjust it at any time. The amount above is the last known rate.
+        <a href="https://ttiga.org" target="_blank" style="color:#1e40af;font-weight:600;">Visit ttiga.org</a> or contact TTIGA at
+        <a href="mailto:admin@ttiga.org" style="color:#1e40af;font-weight:600;">admin@ttiga.org</a> to confirm the current rate.
+        <div style="margin-top:6px;font-size:0.82rem;color:#6b7280;">You can edit the fee amount above if the rate has changed.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="policyCount">Total Policies Issued During Quarter *</label>
+        <div class="hint">Count both owner's policies AND lender's (loan) policies. Example: if you closed 30 transactions and issued an owner's policy and a lender's policy on each, enter 60.</div>
+        <input type="number" id="policyCount" placeholder="0" min="0" oninput="calculateFee()">
+        <div class="error-msg" id="policyCountError">Please enter the number of policies (enter 0 if none)</div>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="noClosings" onchange="handleNoClosings()">
+        <label for="noClosings">We had no closings during this quarter (submit with $0.00)</label>
+      </div>
+
+      <div class="calc-display" id="calcDisplay">
+        <div class="label">Total Guaranty Fee Remittance</div>
+        <div class="amount" id="totalAmount">$0.00</div>
+        <div class="breakdown" id="calcBreakdown">0 policies &times; $0.50 = $0.00</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goToStep(1)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Next: Certification &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Certification -->
+  <div id="step3" class="hidden">
+    <div class="card">
+      <h2><span class="icon">3&#xFE0F;&#x20E3;</span> Certification</h2>
+
+      <div class="info-box">
+        The person signing must be authorized to certify on behalf of the reporting entity. This form requires notarization before mailing to TTIGA.
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; font-size: 0.9rem; line-height: 1.7;">
+        I, <strong id="certName">_______________</strong>, of <strong id="certEntity">_______________</strong>,
+        do hereby certify that the above and foregoing is correct in all respects and correctly reflects all
+        owner's and loan policies of title insurance required to be reported and counted in determining
+        the quarterly policy guaranty fees due pursuant to Texas Insurance Code &sect;2602.151.
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="signerName">Printed Name of Signer *</label>
+          <input type="text" id="signerName" placeholder="Full name" oninput="updateCert()">
+        </div>
+        <div class="form-group">
+          <label for="signerTitle">Position / Title *</label>
+          <input type="text" id="signerTitle" placeholder="e.g., President, Manager">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signerPhone">Contact Number</label>
+        <input type="tel" id="signerPhone" placeholder="(512) 555-0100">
+      </div>
+
+      <div class="warning-box">
+        <strong>Notarization required.</strong> After printing this form, you must sign it in the presence of a Notary Public in the State of Texas before mailing to TTIGA.
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goToStep(2)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="goToStep(4)">Next: Review &amp; Print &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Review & Print -->
+  <div id="step4" class="hidden">
+    <div class="card">
+      <h2><span class="icon">4&#xFE0F;&#x20E3;</span> Review & Print</h2>
+
+      <div class="success-box">
+        Review the information below carefully. When ready, click "Print Form" to generate a print-ready version matching the official Form T-G1 layout. Sign and notarize the printed form before mailing.
+      </div>
+
+      <h3 style="font-size: 1rem; color: #1a3a5c; margin: 16px 0 8px;">Agent Information</h3>
+      <table class="summary-table" id="summaryAgent"></table>
+
+      <h3 style="font-size: 1rem; color: #1a3a5c; margin: 16px 0 8px;">Quarter & Fee Calculation</h3>
+      <table class="summary-table" id="summaryFee"></table>
+
+      <h3 style="font-size: 1rem; color: #1a3a5c; margin: 16px 0 8px;">Certification</h3>
+      <table class="summary-table" id="summaryCert"></table>
+
+      <div style="margin-top: 16px;">
+        <h3 style="font-size: 1rem; color: #1a3a5c; margin-bottom: 8px;">Remit To:</h3>
+        <div style="background: #f8fafc; padding: 12px 16px; border-radius: 8px; font-size: 0.9rem;">
+          <strong>Texas Title Insurance Guaranty Association</strong><br>
+          Check <a href="https://ttiga.org/guaranty-fees/" target="_blank">ttiga.org/guaranty-fees</a> for the current mailing address.
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <h3 style="font-size: 1rem; color: #1a3a5c; margin-bottom: 8px;">Remittance Due Dates:</h3>
+        <table class="summary-table">
+          <tr><td>Q1 (Jan\u2013Mar)</td><td>May 1</td></tr>
+          <tr><td>Q2 (Apr\u2013Jun)</td><td>August 1</td></tr>
+          <tr><td>Q3 (Jul\u2013Sep)</td><td>November 1</td></tr>
+          <tr><td>Q4 (Oct\u2013Dec)</td><td>February 1</td></tr>
+        </table>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goToStep(3)">&larr; Back</button>
+        <button class="btn btn-success" onclick="window.print()">Print Form</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// QUARTER / DEADLINE LOGIC
+// ============================================================
+const QUARTERS = [];
+const DEFAULT_FEE = 0.50;
+function getFeePerPolicy() {
+  const val = parseFloat(document.getElementById('feeAmount').value);
+  return (isNaN(val) || val < 0) ? DEFAULT_FEE : val;
+}
+const now = new Date();
+
+// Attempt to fetch current fee from TTIGA website (best-effort, graceful fallback)
+(async function tryFetchFee() {
+  try {
+    const resp = await fetch('https://ttiga.org/guaranty-fees/', { mode: 'cors', signal: AbortSignal.timeout(5000) });
+    if (!resp.ok) throw new Error('Not OK');
+    const html = await resp.text();
+    // Look for a dollar amount pattern like "$0.50" near "guaranty fee" or "per policy"
+    const match = html.match(/\$\s*(\d+\.?\d{0,2})\s*(?:per\s+policy|guaranty\s+fee)/i)
+                || html.match(/(?:guaranty\s+fee|per\s+policy)[^$]*\$\s*(\d+\.?\d{0,2})/i);
+    if (match) {
+      const fetched = parseFloat(match[1]);
+      if (fetched > 0 && fetched < 100) {
+        document.getElementById('feeAmount').value = fetched.toFixed(2);
+        const badge = document.getElementById('feeStatusBadge');
+        badge.textContent = 'Auto-filled — Verify';
+        badge.style.background = '#dcfce7';
+        badge.style.color = '#166534';
+        calculateFee();
+      }
+    }
+  } catch (e) {
+    // Fetch failed (CORS, network, timeout) — keep default, which is expected
+  }
+})();
+
+// Generate last 8 quarters for dropdown
+for (let i = 0; i < 8; i++) {
+  const d = new Date(now.getFullYear(), now.getMonth() - (i * 3), 1);
+  const qMonth = Math.floor(d.getMonth() / 3) * 3;
+  const qYear = d.getFullYear();
+  const qNum = Math.floor(qMonth / 3) + 1;
+  const beginDate = new Date(qYear, qMonth, 1);
+  const endDate = new Date(qYear, qMonth + 3, 0);
+
+  const dueDates = {
+    1: new Date(qYear, 4, 1),     // Q1 due May 1
+    2: new Date(qYear, 7, 1),     // Q2 due Aug 1
+    3: new Date(qYear, 10, 1),    // Q3 due Nov 1
+    4: new Date(qYear + 1, 1, 1), // Q4 due Feb 1 next year
+  };
+
+  QUARTERS.push({
+    label: `Q${qNum} ${qYear} (${beginDate.toLocaleDateString('en-US', {month:'short'})} \u2013 ${endDate.toLocaleDateString('en-US', {month:'short', year:'numeric'})})`,
+    qNum, qYear, beginDate, endDate,
+    dueDate: dueDates[qNum],
+    value: `${qYear}-Q${qNum}`,
+  });
+}
+
+// Populate dropdown
+const sel = document.getElementById('quarterSelect');
+QUARTERS.forEach((q, i) => {
+  const opt = document.createElement('option');
+  opt.value = q.value;
+  opt.textContent = q.label;
+  sel.appendChild(opt);
+});
+
+// Auto-select the most recent completed quarter
+const currentQMonth = Math.floor(now.getMonth() / 3) * 3;
+const currentQStart = new Date(now.getFullYear(), currentQMonth, 1);
+if (now >= currentQStart) {
+  // Select previous quarter
+  sel.selectedIndex = 2; // second option (index 0 is placeholder, 1 is current, 2 is previous)
+} else {
+  sel.selectedIndex = 1;
+}
+updateQuarterDates();
+
+// Deadline banner
+function updateDeadline() {
+  const selVal = sel.value;
+  const q = QUARTERS.find(q => q.value === selVal);
+  if (!q) return;
+
+  const due = q.dueDate;
+  const diff = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+  const banner = document.getElementById('deadlineBanner');
+  const daysEl = document.getElementById('daysLeft');
+  const labelEl = document.getElementById('deadlineLabel');
+  const detailEl = document.getElementById('deadlineDetail');
+
+  if (diff > 0) {
+    daysEl.textContent = diff;
+    labelEl.textContent = `Days until ${q.label} remittance is due`;
+    detailEl.textContent = `Due: ${due.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}`;
+    banner.classList.remove('overdue');
+  } else if (diff === 0) {
+    daysEl.textContent = 'TODAY';
+    labelEl.textContent = `${q.label} remittance is due TODAY`;
+    detailEl.textContent = 'Must be postmarked today!';
+    banner.classList.add('overdue');
+  } else {
+    daysEl.textContent = Math.abs(diff);
+    labelEl.textContent = `Days OVERDUE for ${q.label} remittance`;
+    detailEl.textContent = `Was due: ${due.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}`;
+    banner.classList.add('overdue');
+  }
+}
+
+function updateQuarterDates() {
+  const selVal = sel.value;
+  const q = QUARTERS.find(q => q.value === selVal);
+  if (!q) return;
+  document.getElementById('quarterBegin').value = q.beginDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  document.getElementById('quarterEnd').value = q.endDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  updateDeadline();
+}
+
+// ============================================================
+// FEE CALCULATION
+// ============================================================
+function calculateFee() {
+  const count = parseInt(document.getElementById('policyCount').value) || 0;
+  const fee = getFeePerPolicy();
+  const total = count * fee;
+  document.getElementById('totalAmount').textContent = '$' + total.toFixed(2);
+  document.getElementById('calcBreakdown').textContent =
+    `${count} ${count === 1 ? 'policy' : 'policies'} \u00D7 $${fee.toFixed(2)} = $${total.toFixed(2)}`;
+}
+
+function handleNoClosings() {
+  const checked = document.getElementById('noClosings').checked;
+  const input = document.getElementById('policyCount');
+  if (checked) {
+    input.value = '0';
+    input.disabled = true;
+    calculateFee();
+  } else {
+    input.disabled = false;
+    input.value = '';
+    calculateFee();
+  }
+}
+
+// ============================================================
+// CERTIFICATION
+// ============================================================
+function updateCert() {
+  const name = document.getElementById('signerName').value || '_______________';
+  const entity = document.getElementById('agentName').value || '_______________';
+  document.getElementById('certName').textContent = name;
+  document.getElementById('certEntity').textContent = entity;
+}
+
+// ============================================================
+// STEP NAVIGATION
+// ============================================================
+function goToStep(step) {
+  // Validate current step
+  if (step > 1 && !validateStep(1)) return;
+  if (step > 2 && !validateStep(2)) return;
+  if (step > 3 && !validateStep(3)) return;
+
+  // Build review summary on step 4
+  if (step === 4) buildSummary();
+
+  // Hide all steps
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step' + i).classList.add('hidden');
+  }
+  document.getElementById('step' + step).classList.remove('hidden');
+
+  // Update dots
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot' + i);
+    dot.classList.remove('active', 'done');
+    if (i < step) dot.classList.add('done');
+    else if (i === step) dot.classList.add('active');
+
+    if (i < 4) {
+      const conn = document.getElementById('conn' + i);
+      conn.classList.toggle('done', i < step);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    let valid = true;
+    ['agentName', 'firmId'].forEach(id => {
+      const el = document.getElementById(id);
+      const err = document.getElementById(id + 'Error');
+      if (!el.value.trim()) {
+        el.classList.add('error');
+        err.style.display = 'block';
+        valid = false;
+      } else {
+        el.classList.remove('error');
+        err.style.display = 'none';
+      }
+    });
+    return valid;
+  }
+  if (step === 2) {
+    const sel = document.getElementById('quarterSelect');
+    const count = document.getElementById('policyCount');
+    if (!sel.value) { alert('Please select a reporting quarter.'); return false; }
+    if (count.value === '' && !document.getElementById('noClosings').checked) {
+      document.getElementById('policyCountError').style.display = 'block';
+      count.classList.add('error');
+      return false;
+    }
+    count.classList.remove('error');
+    document.getElementById('policyCountError').style.display = 'none';
+    return true;
+  }
+  if (step === 3) {
+    if (!document.getElementById('signerName').value.trim()) {
+      alert('Please enter the signer\'s name.');
+      return false;
+    }
+    return true;
+  }
+  return true;
+}
+
+function buildSummary() {
+  const q = QUARTERS.find(q => q.value === document.getElementById('quarterSelect').value);
+  const count = parseInt(document.getElementById('policyCount').value) || 0;
+  const fee = getFeePerPolicy();
+  const total = count * fee;
+
+  document.getElementById('summaryAgent').innerHTML = `
+    <tr><td>Reporting Entity</td><td>${esc(document.getElementById('agentName').value)}</td></tr>
+    <tr><td>Firm ID</td><td>${esc(document.getElementById('firmId').value)}</td></tr>
+    <tr><td>Address</td><td>${esc(document.getElementById('address').value)}, ${esc(document.getElementById('city').value)}, ${esc(document.getElementById('stateZip').value)}</td></tr>
+    <tr><td>Phone / Fax / Email</td><td>${esc(document.getElementById('phone').value)} / ${esc(document.getElementById('fax').value)} / ${esc(document.getElementById('email').value)}</td></tr>
+  `;
+
+  document.getElementById('summaryFee').innerHTML = `
+    <tr><td>Quarter</td><td>${q ? q.label : ''}</td></tr>
+    <tr><td>Due Date</td><td>${q ? q.dueDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : ''}</td></tr>
+    <tr><td>Policies Issued</td><td>${count}</td></tr>
+    <tr><td>Fee Per Policy</td><td>$${fee.toFixed(2)}</td></tr>
+    <tr><td>Total Remittance</td><td>$${total.toFixed(2)}</td></tr>
+  `;
+
+  document.getElementById('summaryCert').innerHTML = `
+    <tr><td>Certified By</td><td>${esc(document.getElementById('signerName').value)}</td></tr>
+    <tr><td>Title/Position</td><td>${esc(document.getElementById('signerTitle').value)}</td></tr>
+    <tr><td>Contact</td><td>${esc(document.getElementById('signerPhone').value)}</td></tr>
+  `;
+}
+
+function esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+</script>
+
+</body>
+</html>

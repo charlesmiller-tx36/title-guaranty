@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTIGA Form PC150 — Annual Escrow Audit Report Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
+
+  .header { background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%); color: #fff; padding: 28px 32px; text-align: center; }
+  .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 0.95rem; opacity: 0.85; max-width: 640px; margin: 0 auto; }
+
+  .container { max-width: 920px; margin: 0 auto; padding: 28px 16px; }
+
+  /* Deadline Banner */
+  .deadline-banner { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 14px; padding: 18px 22px;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 14px; }
+  .deadline-banner .days { font-size: 2rem; font-weight: 800; color: #92400e; min-width: 60px; text-align: center; }
+  .deadline-banner .text { font-size: 0.9rem; color: #78350f; }
+  .deadline-banner .text strong { display: block; font-size: 1.05rem; }
+  .deadline-banner.overdue { background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%); }
+  .deadline-banner.overdue .days { color: #991b1b; }
+  .deadline-banner.overdue .text { color: #991b1b; }
+  .deadline-banner.clear { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); }
+  .deadline-banner.clear .days { color: #166534; font-size: 1.4rem; }
+  .deadline-banner.clear .text { color: #166534; }
+
+  /* Stat Cards */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  @media (max-width: 640px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); padding: 16px; text-align: center; }
+  .stat-card .stat-num { font-size: 1.6rem; font-weight: 800; color: #1a3a5c; }
+  .stat-card .stat-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-card.danger .stat-num { color: #dc2626; }
+
+  /* Section Cards */
+  .section { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 24px 28px; margin-bottom: 24px; }
+  .section h2 { font-size: 1.15rem; color: #1a3a5c; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .section h2 .icon { font-size: 1.2rem; }
+  .section h2 .toggle { margin-left: auto; font-size: 0.9rem; color: #6b7280; transition: transform 0.3s; }
+  .section h2 .toggle.open { transform: rotate(180deg); }
+
+  .section-body { transition: max-height 0.4s ease; overflow: hidden; }
+  .section-body.collapsed { max-height: 0 !important; }
+
+  .info-box { background: #eff6ff; border-left: 4px solid #2d6a9f; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #1e40af; }
+  .warning-box { background: #fefce8; border-left: 4px solid #ca8a04; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #854d0e; }
+  .danger-box { background: #fef2f2; border-left: 4px solid #dc2626; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 0.85rem; color: #991b1b; }
+
+  /* Exhibit Grid */
+  .exhibit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 600px) { .exhibit-grid { grid-template-columns: 1fr; } }
+
+  .exhibit-card { border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; transition: all 0.2s; cursor: pointer; position: relative; }
+  .exhibit-card:hover { border-color: #2d6a9f; background: #f8fafc; }
+  .exhibit-card.active { border-color: #2d6a9f; background: #eff6ff; }
+  .exhibit-card .ex-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2d6a9f; margin-bottom: 2px; }
+  .exhibit-card .ex-title { font-size: 0.95rem; font-weight: 700; color: #1a3a5c; margin-bottom: 4px; }
+  .exhibit-card .ex-desc { font-size: 0.82rem; color: #6b7280; }
+  .exhibit-card .ex-complexity { position: absolute; top: 10px; right: 10px; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 8px; }
+  .ex-complexity.low { background: #dcfce7; color: #166534; }
+  .ex-complexity.med { background: #fef3c7; color: #92400e; }
+  .ex-complexity.high { background: #fecaca; color: #991b1b; }
+
+  /* Exhibit Detail Panel */
+  .exhibit-detail { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-top: 12px; display: none; }
+  .exhibit-detail.visible { display: block; }
+  .exhibit-detail h3 { font-size: 1rem; color: #1a3a5c; margin-bottom: 10px; }
+  .exhibit-detail .field-list { list-style: none; padding: 0; }
+  .exhibit-detail .field-list li { padding: 6px 0; border-bottom: 1px solid #e5e7eb; font-size: 0.88rem; display: flex; gap: 8px; }
+  .exhibit-detail .field-list li:last-child { border-bottom: none; }
+  .field-num { min-width: 28px; font-weight: 700; color: #2d6a9f; }
+  .field-desc { flex: 1; color: #374151; }
+  .field-tip { font-size: 0.78rem; color: #6b7280; font-style: italic; }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 44px; margin: 16px 0; }
+  .timeline::before { content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(to bottom, #2d6a9f, #ca8a04, #16a34a); border-radius: 2px; }
+  .timeline-item { position: relative; margin-bottom: 24px; }
+  .timeline-item .dot { position: absolute; left: -35px; top: 3px; width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; z-index: 2; }
+  .dot.blue { background: #2d6a9f; color: #fff; }
+  .dot.yellow { background: #ca8a04; color: #fff; }
+  .dot.green { background: #16a34a; color: #fff; }
+  .dot.red { background: #dc2626; color: #fff; }
+  .timeline-card { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); padding: 14px 18px; margin-left: 8px; }
+  .timeline-card h4 { font-size: 0.92rem; color: #1a3a5c; margin-bottom: 4px; }
+  .timeline-card .when { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #6b7280; margin-bottom: 6px; }
+  .timeline-card p { font-size: 0.85rem; color: #374151; }
+  .timeline-card .tip { background: #eff6ff; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; color: #1e40af; margin-top: 8px; }
+  .timeline-card .pitfall { background: #fef2f2; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; color: #991b1b; margin-top: 8px; }
+
+  /* Checklist */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; transition: background 0.2s; cursor: pointer; }
+  .checklist li:hover { background: #f8fafc; }
+  .checklist li input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: #2d6a9f; cursor: pointer; }
+  .checklist li .cl-text { flex: 1; font-size: 0.88rem; color: #374151; }
+  .checklist li.checked .cl-text { text-decoration: line-through; color: #9ca3af; }
+
+  .progress-bar { height: 10px; background: #e5e7eb; border-radius: 5px; margin-bottom: 8px; overflow: hidden; }
+  .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #2d6a9f, #16a34a); border-radius: 5px; transition: width 0.4s; }
+  .progress-label { font-size: 0.82rem; color: #6b7280; text-align: right; margin-bottom: 14px; }
+
+  /* Mistakes Section */
+  .mistake-card { background: #fff; border-left: 4px solid #dc2626; border-radius: 0 10px 10px 0; padding: 14px 18px; margin-bottom: 10px; }
+  .mistake-card .rank { font-size: 0.75rem; font-weight: 700; color: #dc2626; text-transform: uppercase; }
+  .mistake-card h4 { font-size: 0.92rem; color: #1a3a5c; margin: 2px 0 4px; }
+  .mistake-card p { font-size: 0.82rem; color: #6b7280; }
+
+  .back-link { display: inline-block; margin-bottom: 16px; color: #2d6a9f; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+  .back-link:hover { text-decoration: underline; }
+
+  @media print { .deadline-banner, .back-link { display: none; } .section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>&#128202; Form PC150 — Annual Escrow Audit Report Guide</h1>
+  <p>Interactive walkthrough of the 13-page annual escrow accounting audit — the most complex filing title agents face.</p>
+</div>
+
+<div class="container">
+
+  <a href="index.html" class="back-link">&larr; Back to Compliance Hub</a>
+
+  <!-- Deadline Banner -->
+  <div class="deadline-banner" id="deadlineBanner">
+    <div class="days" id="daysLeft">—</div>
+    <div class="text">
+      <strong id="deadlineLabel">Loading deadline...</strong>
+      <span id="deadlineDetail"></span>
+    </div>
+  </div>
+
+  <!-- At-a-Glance Stats -->
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">13</div><div class="stat-label">Pages</div></div>
+    <div class="stat-card"><div class="stat-num">8</div><div class="stat-label">Exhibits (A–H)</div></div>
+    <div class="stat-card danger"><div class="stat-num">68%</div><div class="stat-label">Agencies Cited*</div></div>
+    <div class="stat-card"><div class="stat-num">Mar 31</div><div class="stat-label">Annual Deadline</div></div>
+  </div>
+  <div style="font-size:0.75rem;color:#9ca3af;margin-top:-20px;margin-bottom:24px;text-align:right;">
+    *Settlement statement discrepancies — the most common PC150-related violation in FY26 Q1 (52 of 76 agencies)
+  </div>
+
+  <!-- Section: Overview -->
+  <div class="section">
+    <h2 onclick="toggleSection(this)"><span class="icon">&#128218;</span> What is the PC150?<span class="toggle open">&#9660;</span></h2>
+    <div class="section-body">
+      <p style="font-size:0.9rem;color:#374151;margin-bottom:14px;">
+        The PC150 is the annual escrow accounting audit report required of all licensed title agents in Texas. An independent CPA must audit your trust (escrow) fund accounts and complete this report, which is then filed with TDI. It covers every dollar that flows through your escrow accounts during the fiscal year.
+      </p>
+      <div class="info-box">
+        <strong>Who completes it?</strong> Your CPA/auditor prepares the report, but <em>you</em> are responsible for maintaining the records they audit and for certifying the final report (Exhibit H). Many violations occur because agents don't understand what the auditor needs.
+      </div>
+      <div class="warning-box">
+        <strong>Filing Deadline:</strong> March 31 of each year, covering the prior fiscal year. Late filing is a citable violation.
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: Exhibit Map -->
+  <div class="section">
+    <h2 onclick="toggleSection(this)"><span class="icon">&#128466;</span> Exhibit-by-Exhibit Guide<span class="toggle open">&#9660;</span></h2>
+    <div class="section-body">
+      <p style="font-size:0.88rem;color:#6b7280;margin-bottom:14px;">Click any exhibit for a detailed breakdown of what it contains and common mistakes to avoid.</p>
+
+      <div class="exhibit-grid">
+        <div class="exhibit-card" onclick="showExhibit('A')">
+          <span class="ex-complexity med">Medium</span>
+          <div class="ex-label">Exhibit A</div>
+          <div class="ex-title">Auditor's Opinion</div>
+          <div class="ex-desc">Independent CPA's opinion letter on the escrow fund accounts</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('B')">
+          <span class="ex-complexity high">High</span>
+          <div class="ex-label">Exhibit B</div>
+          <div class="ex-title">Statement of Assets &amp; Liabilities</div>
+          <div class="ex-desc">Balance sheet of all trust fund accounts — the core of the report</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('C')">
+          <span class="ex-complexity med">Medium</span>
+          <div class="ex-label">Exhibit C</div>
+          <div class="ex-title">Statement of Cash Balances</div>
+          <div class="ex-desc">List every bank account holding escrow funds with balances</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('D')">
+          <span class="ex-complexity low">Low</span>
+          <div class="ex-label">Exhibit D</div>
+          <div class="ex-title">Investments for Specific Accounts</div>
+          <div class="ex-desc">Escrow funds held in investment accounts (CDs, etc.)</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('E')">
+          <span class="ex-complexity high">High</span>
+          <div class="ex-label">Exhibits E, E-1, E-2, E-3</div>
+          <div class="ex-title">Escrow Deposits &amp; Receivables</div>
+          <div class="ex-desc">Credit/debit balances, aged items 3+ years, receivable analysis, overdrafts</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('F')">
+          <span class="ex-complexity high">High</span>
+          <div class="ex-label">Exhibit F</div>
+          <div class="ex-title">Statement of Monthly Activity</div>
+          <div class="ex-desc">12-month receipts, disbursements, and running balance for each bank account</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('G')">
+          <span class="ex-complexity low">Low</span>
+          <div class="ex-label">Exhibit G</div>
+          <div class="ex-title">Schedule E — Title Info Payments</div>
+          <div class="ex-desc">Payments for title information (title attorneys only)</div>
+        </div>
+        <div class="exhibit-card" onclick="showExhibit('H')">
+          <span class="ex-complexity med">Medium</span>
+          <div class="ex-label">Exhibit H</div>
+          <div class="ex-title">General Interrogatories</div>
+          <div class="ex-desc">Yes/No questions about your escrow practices + your certification</div>
+        </div>
+      </div>
+
+      <div class="exhibit-detail" id="exhibitDetail"></div>
+    </div>
+  </div>
+
+  <!-- Section: Preparation Timeline -->
+  <div class="section">
+    <h2 onclick="toggleSection(this)"><span class="icon">&#128340;</span> Preparation Timeline<span class="toggle open">&#9660;</span></h2>
+    <div class="section-body">
+      <div class="info-box">Start preparing <strong>at least 8 weeks before March 31</strong>. Your CPA needs time to perform the audit, and you need time to gather records.</div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="dot blue">1</div>
+          <div class="timeline-card">
+            <div class="when">8–10 Weeks Before (Mid-January)</div>
+            <h4>Engage Your CPA &amp; Gather Bank Statements</h4>
+            <p>Confirm your CPA is available and schedule the audit. Pull all 12 months of bank statements for every escrow account. Request year-end bank confirmations.</p>
+            <div class="tip">&#128161; If you changed banks during the year, you need statements from <em>all</em> institutions.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot blue">2</div>
+          <div class="timeline-card">
+            <div class="when">6–8 Weeks Before (Early February)</div>
+            <h4>Reconcile All Escrow Accounts</h4>
+            <p>Complete your year-end bank reconciliation for every account. Identify and research all outstanding checks (this is the #2 violation — 40 of 76 agencies cited). Clear stale-dated items.</p>
+            <div class="pitfall">&#9888; Outstanding checks over 3 years old may need to be escheated to the state under the Texas Property Code.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot yellow">3</div>
+          <div class="timeline-card">
+            <div class="when">4–6 Weeks Before (Mid-February)</div>
+            <h4>Prepare Escrow Trial Balance &amp; File Detail</h4>
+            <p>Generate a trial balance of all open escrow files. Identify all credit balances (deposits) and debit balances (receivables). Flag any files open 3+ years for Exhibit E-1.</p>
+            <div class="tip">&#128161; Your CPA will need to examine individual GF files. Have them organized and accessible — digital or physical.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot yellow">4</div>
+          <div class="timeline-card">
+            <div class="when">2–4 Weeks Before (Early March)</div>
+            <h4>CPA Performs Audit &amp; Drafts Report</h4>
+            <p>Your CPA audits escrow records, tests transactions, and drafts the PC150. They'll fill out Exhibits A through G. You'll need to respond to any questions promptly.</p>
+            <div class="pitfall">&#9888; Don't wait until March to engage your CPA. Many firms audit multiple title agencies and book up early.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot green">5</div>
+          <div class="timeline-card">
+            <div class="when">1–2 Weeks Before (Mid-March)</div>
+            <h4>Review, Complete Exhibit H &amp; Certify</h4>
+            <p>Review the CPA's completed report carefully. Complete Exhibit H (General Interrogatories) yourself — this is the agency principal's certification. Sign and file.</p>
+            <div class="tip">&#128161; Exhibit H Question 6 asks about compliance with the Basic Manual's minimum escrow procedures. Review Section V of the Basic Manual before answering.</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="dot green">6</div>
+          <div class="timeline-card">
+            <div class="when">By March 31</div>
+            <h4>File with TDI</h4>
+            <p>Submit the complete PC150 (all 8 exhibits) to TDI. Retain a copy for your records — TDI examiners will review it during your next audit.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section: Pre-Filing Checklist -->
+  <div class="section">
+    <h2 onclick="toggleSection(this)"><span class="icon">&#9989;</span> Pre-Filing Checklist<span class="toggle open">&#9660;</span></h2>
+    <div class="section-body">
+      <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 of 15 completed</div>
+
+      <ul class="checklist" id="checklist">
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">All 12 months of bank statements collected for every escrow account</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Year-end bank reconciliation completed and balanced</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Outstanding checks list prepared — no unexplained stale items</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Escrow trial balance generated and agrees to bank balance + reconciling items</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Credit balances aged — files open 3+ years listed for Exhibit E-1</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Debit balances (escrow receivables/shortages) identified and documented</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Investment accounts (CDs, etc.) holding escrow funds documented for Exhibit D</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Monthly receipts and disbursements totaled for Exhibit F</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Bank overdraft incidents during the year documented for Exhibit E-3</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">CPA has completed Exhibits A through G</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Exhibit B: Total Assets (Line 4) = Total Liabilities (Line 10)</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Exhibit C: Cash total ties to Exhibit B Line 1</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Exhibit H: All 6 interrogatories answered; certification signed by principal</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">All pages include agency name and date</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox"><span class="cl-text">Complete report filed with TDI by March 31</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Section: Top Mistakes -->
+  <div class="section">
+    <h2 onclick="toggleSection(this)"><span class="icon">&#9888;</span> Top Mistakes to Avoid<span class="toggle open">&#9660;</span></h2>
+    <div class="section-body">
+      <div class="danger-box"><strong>FY26 Q1 Audit Data:</strong> Escrow-related violations are the most common category. Settlement statement discrepancies were found in 52 of 76 agencies (68%), and outstanding checks in 40 agencies (53%).</div>
+
+      <div class="mistake-card">
+        <div class="rank">#1 — 68% of agencies</div>
+        <h4>Settlement Statement Discrepancies</h4>
+        <p>Amounts on settlement statements don't match what was actually receipted/disbursed. Always reconcile your settlement statement to your escrow ledger for each file before closing.</p>
+      </div>
+      <div class="mistake-card">
+        <div class="rank">#2 — 53% of agencies</div>
+        <h4>Outstanding Checks Not Properly Managed</h4>
+        <p>Stale checks not voided, re-issued, or escheated. Run an outstanding check report monthly and actively follow up on checks older than 90 days.</p>
+      </div>
+      <div class="mistake-card">
+        <div class="rank">#3 — Balance Sheet Doesn't Balance</div>
+        <h4>Exhibit B: Assets ≠ Liabilities</h4>
+        <p>Total Assets (Line 4) must exactly equal Total Liabilities (Line 10). Common cause: policy guaranty fees (Line 7) or assessment recoupment charges (Line 8) not included in liabilities.</p>
+      </div>
+      <div class="mistake-card">
+        <div class="rank">#4 — Missing Exhibit Cross-References</div>
+        <h4>Exhibits Don't Tie Together</h4>
+        <p>Exhibit C total must tie to Exhibit B Line 1. Exhibit D total must tie to Exhibit B Line 2. Exhibit E credit balances must tie to Exhibit B Line 6. Verify every cross-reference.</p>
+      </div>
+      <div class="mistake-card">
+        <div class="rank">#5 — Exhibit H Not Completed by Principal</div>
+        <h4>Missing Agency Certification</h4>
+        <p>Exhibit H must be completed and signed by the agency principal or officer — not the CPA. This is your personal certification that the report is accurate.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div class="section">
+    <h2 onclick="toggleSection(this)"><span class="icon">&#128279;</span> Resources &amp; Downloads<span class="toggle open">&#9660;</span></h2>
+    <div class="section-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <a href="https://www.tdi.texas.gov/title/titlelicform.html" target="_blank" style="display:block;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-decoration:none;color:#1a3a5c;transition:all 0.2s;">
+          <strong style="font-size:0.9rem;">PC150 Form (PDF)</strong><br>
+          <span style="font-size:0.82rem;color:#6b7280;">Download blank form from TDI</span>
+        </a>
+        <a href="https://www.tdi.texas.gov/title/titlelicform.html" target="_blank" style="display:block;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-decoration:none;color:#1a3a5c;transition:all 0.2s;">
+          <strong style="font-size:0.9rem;">TDI Forms Library</strong><br>
+          <span style="font-size:0.82rem;color:#6b7280;">All title insurance forms</span>
+        </a>
+        <a href="https://texreg.sos.state.tx.us/public/readtac$ext.ViewTAC?tac_view=4&ti=28&pt=1&ch=9" target="_blank" style="display:block;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-decoration:none;color:#1a3a5c;transition:all 0.2s;">
+          <strong style="font-size:0.9rem;">TAC Chapter 9</strong><br>
+          <span style="font-size:0.82rem;color:#6b7280;">Title insurance rules</span>
+        </a>
+        <a href="index.html" style="display:block;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;text-decoration:none;color:#1a3a5c;transition:all 0.2s;">
+          <strong style="font-size:0.9rem;">Compliance Hub</strong><br>
+          <span style="font-size:0.82rem;color:#6b7280;">All forms &amp; tools</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ====== DEADLINE ======
+(function() {
+  const now = new Date();
+  const year = now.getFullYear();
+  // PC150 is due March 31 of current year (for prior fiscal year)
+  let dueDate = new Date(year, 2, 31); // March 31
+  if (now > new Date(year, 3, 30)) { // past April 30, show next year
+    dueDate = new Date(year + 1, 2, 31);
+  }
+  const diff = Math.ceil((dueDate - now) / 86400000);
+  const banner = document.getElementById('deadlineBanner');
+  const daysEl = document.getElementById('daysLeft');
+  const labelEl = document.getElementById('deadlineLabel');
+  const detailEl = document.getElementById('deadlineDetail');
+  const fyLabel = 'FY ' + (dueDate.getFullYear() - 1);
+
+  if (diff > 30) {
+    daysEl.textContent = diff;
+    labelEl.textContent = 'Days until PC150 is due (' + fyLabel + ')';
+    detailEl.textContent = 'Due: ' + dueDate.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  } else if (diff > 0) {
+    daysEl.textContent = diff;
+    labelEl.textContent = 'Days until PC150 is due — start NOW if you haven\'t!';
+    detailEl.textContent = 'Due: March 31 — ' + fyLabel;
+    banner.classList.remove('clear');
+  } else if (diff === 0) {
+    daysEl.textContent = 'TODAY';
+    labelEl.textContent = 'PC150 is due TODAY!';
+    detailEl.textContent = fyLabel;
+    banner.classList.add('overdue');
+  } else {
+    const absDiff = Math.abs(diff);
+    if (absDiff <= 30) {
+      daysEl.textContent = absDiff;
+      labelEl.textContent = 'Days OVERDUE for PC150 (' + fyLabel + ')';
+      detailEl.textContent = 'Was due March 31 — file immediately!';
+      banner.classList.add('overdue');
+    } else {
+      daysEl.textContent = '&#10003;';
+      labelEl.textContent = 'Next PC150 due March 31, ' + (year + 1);
+      detailEl.textContent = 'For FY ' + year;
+      banner.classList.add('clear');
+    }
+  }
+})();
+
+// ====== COLLAPSIBLE SECTIONS ======
+function toggleSection(h2) {
+  const body = h2.nextElementSibling;
+  const toggle = h2.querySelector('.toggle');
+  body.classList.toggle('collapsed');
+  toggle.classList.toggle('open');
+}
+
+// ====== EXHIBIT DETAIL ======
+const EXHIBITS = {
+  A: {
+    title: 'Exhibit A — Auditor\'s Opinion',
+    who: 'Your CPA',
+    desc: 'The auditor\'s formal opinion on whether your escrow fund accounts are fairly stated. This is a standardized opinion letter per GAAS (Generally Accepted Auditing Standards).',
+    fields: [
+      { n: '1', d: 'Name of entity being audited', t: 'Must match your TDI license exactly' },
+      { n: '2', d: 'As-of date (fiscal year end)', t: 'Usually December 31' },
+      { n: '3', d: 'Basis of opinion paragraph', t: 'Standard language — CPA should not modify' },
+      { n: '4', d: 'Firm signature and report date', t: 'CPA signs; date = when fieldwork concluded' },
+    ],
+    pitfall: 'If your CPA issues a qualified or adverse opinion, contact TDI proactively. A clean opinion is expected.'
+  },
+  B: {
+    title: 'Exhibit B — Statement of Assets & Liabilities',
+    who: 'Your CPA (based on your records)',
+    desc: 'The balance sheet of your trust fund accounts. Total Assets (Line 4) MUST equal Total Liabilities (Line 10). This is the single most important exhibit.',
+    fields: [
+      { n: '1', d: 'Cash (from Exhibit C)', t: 'Must tie exactly to Exhibit C total' },
+      { n: '2', d: 'Investments Held (from Exhibit D)', t: 'CDs, money market accounts holding escrow funds' },
+      { n: '3', d: 'Escrow Receivables (from Exhibit E-2)', t: 'Files where you disbursed more than you collected (shortages)' },
+      { n: '4', d: 'TOTAL ASSETS = Lines 1+2+3', t: 'Must equal Line 10' },
+      { n: '5', d: 'Bank Overdrafts (from Exhibit C)', t: 'Any accounts with negative balances' },
+      { n: '6', d: 'Escrow Deposits (from Exhibit E)', t: 'Files with credit balances — money held for others' },
+      { n: '7', d: 'Policy Guaranty Fees', t: 'TTIGA fees collected but not yet remitted' },
+      { n: '8', d: 'Guaranty Assessment Recoupment Charges', t: 'If applicable' },
+      { n: '9', d: 'Other liabilities', t: 'Specify each' },
+      { n: '10', d: 'TOTAL LIABILITIES = Lines 5+6+7+8+9', t: 'Must equal Line 4' },
+    ],
+    pitfall: 'The #1 mistake: forgetting to include TTIGA guaranty fees (Line 7) as a liability, which causes the balance sheet to not balance.'
+  },
+  C: {
+    title: 'Exhibit C — Statement of Cash Balances',
+    who: 'Your CPA',
+    desc: 'Lists every bank account that holds escrow funds, with account numbers, depositor names, and balances.',
+    fields: [
+      { n: '—', d: 'Undeposited funds', t: 'Cash/checks received but not yet deposited as of year-end' },
+      { n: '1–12', d: 'Each bank: name, address, account #, depositor name, balance', t: 'Include ALL accounts, even if balance is $0' },
+      { n: '—', d: 'Page totals + total from other pages', t: 'Use additional pages if needed' },
+      { n: '—', d: 'Bank overdrafts', t: 'Shown as negative; ties to Exhibit B Line 5' },
+      { n: '—', d: 'Recap: Total Cash ties to Exhibit B Line 1', t: 'Verify this cross-reference!' },
+    ],
+    pitfall: 'If you closed a bank account during the year, still list it with a $0 balance and note "closed [date]."'
+  },
+  D: {
+    title: 'Exhibit D — Investments Held for Specific Accounts',
+    who: 'Your CPA',
+    desc: 'Lists escrow funds held in investment accounts (not regular bank accounts). Only complete if you hold escrow funds in CDs, money market accounts, etc.',
+    fields: [
+      { n: '1–15', d: 'Depository/securities name, account number', t: '' },
+      { n: '—', d: 'Type of account (CD, money market, etc.)', t: '' },
+      { n: '—', d: 'GF # and beneficiary', t: 'Which escrow file does this investment belong to?' },
+      { n: '—', d: 'Balance', t: 'Total ties to Exhibit B Line 2' },
+    ],
+    pitfall: 'If you have no investments, write "NONE" — don\'t leave the exhibit blank.'
+  },
+  E: {
+    title: 'Exhibits E, E-1, E-2, E-3 — Escrow Deposits, Receivables & Overdrafts',
+    who: 'Your CPA',
+    desc: 'The most complex set of exhibits. E summarizes credit/debit balances by age; E-1 details files open 3+ years; E-2 analyzes escrow receivables month by month; E-3 documents bank overdrafts.',
+    fields: [
+      { n: 'E', d: 'Credit balances: open <1yr, 1–3yr, 3+yr (with file count & amount)', t: 'Total ties to Exhibit B Line 6' },
+      { n: 'E', d: 'Debit balances: ≤$200 and >$200', t: 'Total ties to Exhibit B Line 3' },
+      { n: 'E-1', d: 'Detail of every file open 3+ years: GF#, date, amount, reason held', t: 'Escheatment review required for items 3+ years' },
+      { n: 'E-2', d: 'Month-by-month receivable analysis for each shortage', t: 'Track from origin to clearance' },
+      { n: 'E-3', d: 'Bank overdraft detail: bank, GF#, amount, dates, explanation', t: 'Every overdraft needs an explanation' },
+    ],
+    pitfall: 'Exhibit E-1 is heavily scrutinized by TDI. Files open 3+ years must have a valid reason (pending litigation, etc.) or may need to be escheated.'
+  },
+  F: {
+    title: 'Exhibit F — Statement of Monthly Activity',
+    who: 'Your CPA',
+    desc: 'A 12-month journal showing beginning balance + receipts − disbursements = ending balance for each bank account. One Exhibit F per bank account.',
+    fields: [
+      { n: 'A', d: 'Monthly Beginning Balance (or Overdraft)', t: 'Month 1 = prior year ending balance' },
+      { n: 'B', d: '+ Escrow Receipts', t: 'All deposits into escrow during the month' },
+      { n: 'C', d: '− Escrow Disbursements', t: 'All checks/wires out during the month' },
+      { n: 'D', d: '= Monthly Ending Balance (or Overdraft)', t: 'A + B − C = D' },
+      { n: 'E', d: '+ Escrow Receivables', t: 'Shortages/deficits in specific files' },
+      { n: 'F', d: '= Escrow Liability', t: 'D + E = what you owe escrow holders' },
+    ],
+    pitfall: 'The ending balance of Month 12 (Column D) must agree with your bank reconciliation year-end balance and tie to Exhibit C.'
+  },
+  G: {
+    title: 'Exhibit G — Schedule E: Payments for Title Information',
+    who: 'Title attorneys only',
+    desc: 'Only applies to title attorneys licensed as escrow officers. Lists payments for title information including date, payee, county, policy/GF number, and amount.',
+    fields: [
+      { n: '—', d: 'Date paid', t: '' },
+      { n: '—', d: 'To whom paid', t: '' },
+      { n: '—', d: 'County where land is located', t: '' },
+      { n: '—', d: 'Policy No. & GF File No.', t: '' },
+      { n: '—', d: 'Amount paid', t: '' },
+    ],
+    pitfall: 'If you are not a title attorney, write "N/A — not a title attorney" on this exhibit.'
+  },
+  H: {
+    title: 'Exhibit H — General Interrogatories',
+    who: 'YOU (the agency principal)',
+    desc: 'Six yes/no questions about your escrow practices, plus your personal certification. This is the only exhibit the agent completes themselves (not the CPA).',
+    fields: [
+      { n: 'Q1', d: 'Are adequate records maintained separate from other operations?', t: 'Must be YES — escrow funds cannot be commingled' },
+      { n: 'Q2', d: 'Are individual ledger cards/records maintained?', t: 'Must be YES' },
+      { n: 'Q3', d: 'Was interest received on escrow funds? If yes, handled per written instructions?', t: 'Interest belongs to the beneficial owner unless otherwise agreed' },
+      { n: 'Q4', d: 'List depositories not covered by federal insurers', t: 'All escrow deposits should be FDIC-insured' },
+      { n: 'Q5', d: 'Have you escheated funds to the state during the year?', t: 'If yes, document the amounts' },
+      { n: 'Q6', d: 'Have minimum escrow procedures per the Basic Manual Section V been met?', t: 'Must be YES — review the Manual before answering' },
+    ],
+    pitfall: 'Your signature on Exhibit H certifies the entire report is correct. Read the full report before signing — you are personally liable for its accuracy.'
+  }
+};
+
+function showExhibit(key) {
+  const ex = EXHIBITS[key];
+  if (!ex) return;
+
+  // Highlight selected card
+  document.querySelectorAll('.exhibit-card').forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  let html = `<h3>${ex.title}</h3>`;
+  html += `<div style="font-size:0.82rem;color:#6b7280;margin-bottom:10px;"><strong>Completed by:</strong> ${ex.who}</div>`;
+  html += `<p style="font-size:0.88rem;color:#374151;margin-bottom:12px;">${ex.desc}</p>`;
+  html += '<ul class="field-list">';
+  ex.fields.forEach(f => {
+    html += `<li><span class="field-num">${f.n}</span><span class="field-desc">${f.d}${f.t ? '<br><span class="field-tip">' + f.t + '</span>' : ''}</span></li>`;
+  });
+  html += '</ul>';
+  if (ex.pitfall) {
+    html += `<div style="background:#fef2f2;padding:10px 14px;border-radius:8px;font-size:0.82rem;color:#991b1b;margin-top:12px;"><strong>&#9888; Common Mistake:</strong> ${ex.pitfall}</div>`;
+  }
+
+  const panel = document.getElementById('exhibitDetail');
+  panel.innerHTML = html;
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ====== CHECKLIST ======
+function toggleCheck(li) {
+  const cb = li.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+  li.classList.toggle('checked', cb.checked);
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll('#checklist li').length;
+  const checked = document.querySelectorAll('#checklist li.checked').length;
+  const pct = Math.round((checked / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = checked + ' of ' + total + ' completed';
+}
+</script>
+
+</body>
+</html>
