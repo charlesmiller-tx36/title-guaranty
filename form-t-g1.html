@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TTIGA Form T-G1 — Policy Guaranty Fee Remittance</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
@@ -84,6 +85,28 @@
     .print-area { display: block; text-align: center; margin-bottom: 20px; }
     .print-area h2 { font-size: 1.2rem; }
   }
+
+  /* Address Search */
+  .addr-search-wrap { position: relative; }
+  .addr-search-row { display: flex; gap: 8px; }
+  .addr-search-row input { flex: 1; }
+  .addr-search-btn { padding: 10px 16px; background: #2d6a9f; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85rem; white-space: nowrap; }
+  .addr-search-btn:hover { background: #1a3a5c; }
+  .addr-search-btn:disabled { background: #9ca3af; cursor: wait; }
+  .addr-results { position: absolute; z-index: 50; top: 100%; left: 0; right: 0; background: #fff; border: 1.5px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); max-height: 220px; overflow-y: auto; display: none; }
+  .addr-results .addr-item { padding: 10px 14px; cursor: pointer; font-size: 0.88rem; border-bottom: 1px solid #f1f5f9; }
+  .addr-results .addr-item:hover { background: #eff6ff; }
+  .addr-results .addr-item:last-child { border-bottom: none; }
+  .addr-results .addr-sub { font-size: 0.78rem; color: #6b7280; }
+
+  /* Help Tooltips */
+  .help-tip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dbeafe; color: #2d6a9f; font-size: 0.7rem; font-weight: 700; cursor: help; margin-left: 4px; position: relative; vertical-align: middle; }
+  .help-tip:hover::after, .help-tip:focus::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 400; line-height: 1.4; white-space: normal; width: 260px; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.2); pointer-events: none; }
+  .help-tip:hover::before, .help-tip:focus::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #1e293b; z-index: 100; }
+
+  /* Duplicate Warning */
+  .dupe-warn { background: #fef2f2; border: 2px solid #fca5a5; border-radius: 10px; padding: 14px 18px; margin-top: 8px; font-size: 0.85rem; color: #991b1b; display: none; }
+  .dupe-warn strong { color: #7f1d1d; }
 </style>
 </head>
 <body>
@@ -124,21 +147,27 @@
       </div>
 
       <div class="form-group">
-        <label for="agentName">Name of Reporting Entity *</label>
+        <label for="agentName">Name of Reporting Entity * <span class="help-tip" tabindex="0" data-tip="Your agency name exactly as it appears on your TDI license. Mismatches cause processing delays.">?</span></label>
         <input type="text" id="agentName" placeholder="e.g., ABC Title Company, LLC">
         <div class="error-msg" id="agentNameError">Please enter the agent/entity name</div>
       </div>
 
       <div class="form-group">
-        <label for="firmId">Firm ID Number *</label>
+        <label for="firmId">Firm ID Number * <span class="help-tip" tabindex="0" data-tip="Your TDI-assigned Firm ID number. Found on your license certificate and in SIMS. Format: typically 5-6 digits.">?</span></label>
         <div class="hint">As shown on your Agent/Direct Operation License</div>
         <input type="text" id="firmId" placeholder="e.g., 12345">
         <div class="error-msg" id="firmIdError">Please enter your Firm ID number</div>
       </div>
 
       <div class="form-group">
-        <label for="address">Address *</label>
-        <input type="text" id="address" placeholder="Street address">
+        <label for="address">Address * <span class="help-tip" tabindex="0" data-tip="Your agency's principal office address as registered with TDI. Must match your license application.">?</span></label>
+        <div class="addr-search-wrap">
+          <div class="addr-search-row">
+            <input type="text" id="address" placeholder="Street address">
+            <button type="button" class="addr-search-btn" onclick="searchAgencyAddr()">Search</button>
+          </div>
+          <div class="addr-results" id="agencyAddrResults"></div>
+        </div>
       </div>
 
       <div class="row">
@@ -155,11 +184,11 @@
       <div class="row-3">
         <div class="form-group">
           <label for="phone">Phone</label>
-          <input type="tel" id="phone" placeholder="(512) 555-0100">
+          <input type="tel" id="phone" placeholder="(512) 555-0100" oninput="formatPhone(this)">
         </div>
         <div class="form-group">
           <label for="fax">Fax</label>
-          <input type="tel" id="fax" placeholder="(512) 555-0101">
+          <input type="tel" id="fax" placeholder="(512) 555-0101" oninput="formatPhone(this)">
         </div>
         <div class="form-group">
           <label for="email">Email</label>
@@ -193,16 +222,20 @@
 
       <div class="row">
         <div class="form-group">
-          <label for="quarterSelect">Reporting Quarter *</label>
+          <label for="quarterSelect">Reporting Quarter * <span class="help-tip" tabindex="0" data-tip="The calendar quarter being reported. T-G1 is due within 30 days after each quarter ends per TAC §9.402.">?</span></label>
           <select id="quarterSelect" onchange="updateQuarterDates()">
             <option value="">Select quarter...</option>
           </select>
+          <div class="dupe-warn" id="g1DupeWarning">
+            <strong>Possible Duplicate:</strong> A T-G1 was already filed for this quarter.
+            <div id="g1DupeDetails" style="margin-top:4px;font-size:0.82rem;color:#6b7280;"></div>
+          </div>
         </div>
         <div class="form-group">
-          <label for="feeAmount">Guaranty Fee Per Policy ($)</label>
+          <label for="feeAmount">Guaranty Fee Per Policy ($) <span class="help-tip" tabindex="0" data-tip="Per TAC §9.402 and Ins. Code §2602.006 — The guaranty fee is set by TTIGA and assessed per policy issued. Verify current rate at ttiga.org.">?</span></label>
           <div class="hint">Set by the TTIGA Board of Directors. This tool pre-fills the last known rate — <strong>please verify before submitting.</strong></div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <input type="number" id="feeAmount" value="0.50" min="0" step="0.01" style="font-weight:700;max-width:130px;" oninput="calculateFee()">
+            <input type="number" id="feeAmount" value="2.00" min="0" step="0.01" style="font-weight:700;max-width:130px;" oninput="calculateFee()">
             <span id="feeStatusBadge" style="font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:10px;background:#fef3c7;color:#92400e;white-space:nowrap;">Verify Rate</span>
           </div>
         </div>
@@ -228,7 +261,7 @@
       </div>
 
       <div class="form-group">
-        <label for="policyCount">Total Policies Issued During Quarter *</label>
+        <label for="policyCount">Total Policies Issued During Quarter * <span class="help-tip" tabindex="0" data-tip="Total policies issued (not transactions) during the quarter. Each title policy counts as one — both owner's and loan policies count separately.">?</span></label>
         <div class="hint">Count both owner's policies AND lender's (loan) policies. Example: if you closed 30 transactions and issued an owner's policy and a lender's policy on each, enter 60.</div>
         <input type="number" id="policyCount" placeholder="0" min="0" oninput="calculateFee()">
         <div class="error-msg" id="policyCountError">Please enter the number of policies (enter 0 if none)</div>
@@ -242,7 +275,7 @@
       <div class="calc-display" id="calcDisplay">
         <div class="label">Total Guaranty Fee Remittance</div>
         <div class="amount" id="totalAmount">$0.00</div>
-        <div class="breakdown" id="calcBreakdown">0 policies &times; $0.50 = $0.00</div>
+        <div class="breakdown" id="calcBreakdown">0 policies &times; $2.00 = $0.00</div>
       </div>
 
       <div class="btn-group">
@@ -281,7 +314,7 @@
 
       <div class="form-group">
         <label for="signerPhone">Contact Number</label>
-        <input type="tel" id="signerPhone" placeholder="(512) 555-0100">
+        <input type="tel" id="signerPhone" placeholder="(512) 555-0100" oninput="formatPhone(this)">
       </div>
 
       <div class="warning-box">
@@ -334,6 +367,7 @@
       <div class="btn-group">
         <button class="btn btn-secondary" onclick="goToStep(3)">&larr; Back</button>
         <button class="btn btn-success" onclick="window.print()">Print Form</button>
+        <button class="btn btn-secondary" onclick="exportG1PDF()" style="margin-left:8px;">Download PDF</button>
       </div>
     </div>
   </div>
@@ -345,7 +379,7 @@
 // QUARTER / DEADLINE LOGIC
 // ============================================================
 const QUARTERS = [];
-const DEFAULT_FEE = 0.50;
+const DEFAULT_FEE = 2.00;
 function getFeePerPolicy() {
   const val = parseFloat(document.getElementById('feeAmount').value);
   return (isNaN(val) || val < 0) ? DEFAULT_FEE : val;
@@ -353,28 +387,41 @@ function getFeePerPolicy() {
 const now = new Date();
 
 // Attempt to fetch current fee from TTIGA website (best-effort, graceful fallback)
+// Note: Direct fetch will fail due to CORS when served from GitHub Pages or local file.
+// We try multiple approaches and URLs. If all fail, the hardcoded $2.00 default stands.
 (async function tryFetchFee() {
-  try {
-    const resp = await fetch('https://ttiga.org/guaranty-fees/', { mode: 'cors', signal: AbortSignal.timeout(5000) });
-    if (!resp.ok) throw new Error('Not OK');
-    const html = await resp.text();
-    // Look for a dollar amount pattern like "$0.50" near "guaranty fee" or "per policy"
-    const match = html.match(/\$\s*(\d+\.?\d{0,2})\s*(?:per\s+policy|guaranty\s+fee)/i)
-                || html.match(/(?:guaranty\s+fee|per\s+policy)[^$]*\$\s*(\d+\.?\d{0,2})/i);
-    if (match) {
-      const fetched = parseFloat(match[1]);
-      if (fetched > 0 && fetched < 100) {
-        document.getElementById('feeAmount').value = fetched.toFixed(2);
-        const badge = document.getElementById('feeStatusBadge');
-        badge.textContent = 'Auto-filled — Verify';
-        badge.style.background = '#dcfce7';
-        badge.style.color = '#166534';
-        calculateFee();
-      }
-    }
-  } catch (e) {
-    // Fetch failed (CORS, network, timeout) — keep default, which is expected
+  const URLS = ['https://ttiga.org/', 'https://ttiga.org/guaranty-fees/'];
+  const PATTERNS = [
+    /(?:current\s+)?guaranty\s+fee\s+(?:is\s+)?(?:set\s+at\s+)?\$\s*(\d+\.?\d{0,2})/i,
+    /\$\s*(\d+\.?\d{0,2})\s*per\s+policy/i,
+    /(?:per\s+policy|guaranty\s+fee)[^$]{0,40}\$\s*(\d+\.?\d{0,2})/i
+  ];
+
+  function applyFee(amount) {
+    document.getElementById('feeAmount').value = amount.toFixed(2);
+    const badge = document.getElementById('feeStatusBadge');
+    badge.textContent = 'Live from ttiga.org';
+    badge.style.background = '#dcfce7';
+    badge.style.color = '#166534';
+    calculateFee();
   }
+
+  for (const url of URLS) {
+    try {
+      const resp = await fetch(url, { mode: 'cors', signal: AbortSignal.timeout(5000) });
+      if (!resp.ok) continue;
+      const html = await resp.text();
+      for (const pat of PATTERNS) {
+        const match = html.match(pat);
+        if (match) {
+          const fetched = parseFloat(match[1]);
+          if (fetched > 0 && fetched < 100) { applyFee(fetched); return; }
+        }
+      }
+    } catch (e) { /* CORS or network — try next URL */ }
+  }
+  // All direct fetches failed (expected due to CORS). Default $2.00 stands.
+  // Badge stays as "Verify Rate" to remind agents to confirm.
 })();
 
 // Generate last 8 quarters for dropdown
@@ -459,6 +506,18 @@ function updateQuarterDates() {
   document.getElementById('quarterBegin').value = q.beginDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
   document.getElementById('quarterEnd').value = q.endDate.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
   updateDeadline();
+
+  // Warn if quarter hasn't ended yet
+  let warn = document.getElementById('quarterWarning');
+  if (q.endDate > now) {
+    if (!warn) {
+      warn = document.createElement('div');
+      warn.id = 'quarterWarning';
+      warn.style.cssText = 'background:#fefce8;border-left:4px solid #ca8a04;padding:10px 14px;border-radius:0 8px 8px 0;margin-top:8px;font-size:0.84rem;color:#854d0e;';
+      document.getElementById('quarterSelect').parentElement.appendChild(warn);
+    }
+    warn.innerHTML = '<strong>Note:</strong> This quarter has not ended yet. You typically cannot file a T-G1 until after the quarter closes.';
+  } else if (warn) { warn.remove(); }
 }
 
 // ============================================================
@@ -600,6 +659,308 @@ function buildSummary() {
 }
 
 function esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+
+// ====== FORMAT VALIDATORS ======
+function formatPhone(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (v.length > 10) v = v.slice(0, 10);
+  if (v.length >= 7) input.value = '(' + v.slice(0,3) + ') ' + v.slice(3,6) + '-' + v.slice(6);
+  else if (v.length >= 4) input.value = '(' + v.slice(0,3) + ') ' + v.slice(3);
+}
+
+// ====== ADDRESS SEARCH (Nominatim) ======
+let lastAddrSearch = 0;
+async function searchAgencyAddr() {
+  const input = document.getElementById('address');
+  const cityInput = document.getElementById('city');
+  const query = input.value.trim() + (cityInput.value.trim() ? ', ' + cityInput.value.trim() + ', TX' : ', TX');
+  if (input.value.trim().length < 3) { alert('Please enter at least a partial address to search.'); return; }
+
+  const btn = document.querySelector('.addr-search-btn');
+  const results = document.getElementById('agencyAddrResults');
+
+  // Rate limit
+  const elapsed = Date.now() - lastAddrSearch;
+  if (elapsed < 1100) await new Promise(r => setTimeout(r, 1100 - elapsed));
+
+  btn.disabled = true;
+  btn.textContent = 'Searching…';
+  results.style.display = 'none';
+
+  try {
+    lastAddrSearch = Date.now();
+    const resp = await fetch(
+      'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({
+        q: query, format: 'json', addressdetails: '1', countrycodes: 'us', limit: '5',
+        'accept-language': 'en'
+      }), { headers: { 'User-Agent': 'TTIGA-Compliance-Tools/1.0' } }
+    );
+    const data = await resp.json();
+
+    if (data.length === 0) {
+      results.innerHTML = '<div class="addr-item" style="color:#6b7280;cursor:default;">No results found. Try a more complete address.</div>';
+      results.style.display = 'block';
+      return;
+    }
+
+    results.innerHTML = data.map((r, i) => {
+      const a = r.address || {};
+      const line1 = [a.house_number, a.road].filter(Boolean).join(' ');
+      const line2 = [a.city || a.town || a.village, a.state, a.postcode].filter(Boolean).join(', ');
+      return `<div class="addr-item" onclick="selectAgencyAddr(${i})">
+        <div>${line1 || r.display_name.split(',')[0]}</div>
+        <div class="addr-sub">${line2}</div>
+      </div>`;
+    }).join('');
+    results.style.display = 'block';
+    window._agencyAddrResults = data;
+  } catch(e) {
+    results.innerHTML = '<div class="addr-item" style="color:#dc2626;cursor:default;">Search failed — check your internet connection.</div>';
+    results.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Search';
+  }
+}
+
+function selectAgencyAddr(idx) {
+  const r = window._agencyAddrResults[idx];
+  const a = r.address || {};
+  const street = [a.house_number, a.road].filter(Boolean).join(' ');
+  const city = a.city || a.town || a.village || a.hamlet || '';
+  const zip = a.postcode || '';
+  const state = a.state_code ? a.state_code.toUpperCase() : 'TX';
+
+  document.getElementById('address').value = street;
+  document.getElementById('city').value = city;
+  document.getElementById('stateZip').value = state + ' ' + zip;
+  document.getElementById('agencyAddrResults').style.display = 'none';
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.addr-search-wrap')) {
+    const r = document.getElementById('agencyAddrResults');
+    if (r) r.style.display = 'none';
+  }
+});
+document.getElementById('address').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); searchAgencyAddr(); }
+});
+
+// ====== SESSION SAVE & RESUME ======
+const G1_STORAGE_KEY = 'ttiga_tg1_session';
+const G1_FIELDS = ['agentName','firmId','address','city','stateZip','phone','fax','email',
+  'quarterSelect','feeAmount','policyCount','signerName','signerTitle','signerPhone'];
+
+function saveG1Session() {
+  try {
+    const data = {};
+    G1_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.value; });
+    data._savedAt = new Date().toISOString();
+    localStorage.setItem(G1_STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function restoreG1Session() {
+  try {
+    const raw = localStorage.getItem(G1_STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data._savedAt) return;
+    const age = (Date.now() - new Date(data._savedAt).getTime()) / 3600000;
+    if (age > 72) { localStorage.removeItem(G1_STORAGE_KEY); return; }
+
+    const when = new Date(data._savedAt).toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:#eff6ff;border:2px solid #bfdbfe;border-radius:12px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;';
+    banner.innerHTML = '<div style="flex:1;"><strong style="color:#1a3a5c;">&#128190; Previous session found</strong><div style="font-size:0.82rem;color:#6b7280;">Saved ' + when + '</div></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn btn-primary" style="font-size:0.82rem;padding:8px 16px;" onclick="doG1Restore()">Restore</button>' +
+      '<button class="btn btn-secondary" style="font-size:0.82rem;padding:8px 16px;" onclick="this.closest(\'div\').remove();localStorage.removeItem(\'' + G1_STORAGE_KEY + '\');">Discard</button></div>';
+    const container = document.querySelector('.container');
+    container.insertBefore(banner, container.children[1]);
+  } catch(e) {}
+}
+
+function doG1Restore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(G1_STORAGE_KEY));
+    G1_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && data[id] !== undefined) el.value = data[id]; });
+    calculateFee();
+    updateQuarterDates();
+    document.querySelector('.container > div:nth-child(2)').remove();
+  } catch(e) {}
+}
+
+// ====== PDF EXPORT ======
+async function exportG1PDF() {
+  try {
+    const { PDFDocument, rgb, StandardFonts } = PDFLib;
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const pageWidth = 612;
+    const pageHeight = 792;
+    const margin = 50;
+    let page = pdfDoc.addPage([pageWidth, pageHeight]);
+    let y = pageHeight - margin;
+    const lineHeight = 16;
+    const sectionGap = 24;
+
+    function addText(text, size, isBold, color) {
+      if (y < margin + 40) { page = pdfDoc.addPage([pageWidth, pageHeight]); y = pageHeight - margin; }
+      page.drawText(text, { x: margin, y: y, size: size, font: isBold ? fontBold : font, color: color || rgb(0.1, 0.1, 0.12) });
+      y -= lineHeight + (size > 12 ? 6 : 2);
+    }
+
+    function addRow(label, value) {
+      if (y < margin + 40) { page = pdfDoc.addPage([pageWidth, pageHeight]); y = pageHeight - margin; }
+      page.drawText(label + ':', { x: margin, y: y, size: 9, font: fontBold, color: rgb(0.3, 0.3, 0.35) });
+      page.drawText(value || '—', { x: margin + 200, y: y, size: 9, font: font, color: rgb(0.1, 0.1, 0.12) });
+      y -= lineHeight;
+    }
+
+    function addSeparator() {
+      y -= 4;
+      page.drawLine({ start: { x: margin, y: y }, end: { x: pageWidth - margin, y: y }, thickness: 0.5, color: rgb(0.8, 0.8, 0.82) });
+      y -= sectionGap;
+    }
+
+    const v = id => (document.getElementById(id) || {}).value || '';
+    const fee = parseFloat(v('feeAmount')) || 0;
+    const count = parseInt(v('policyCount')) || 0;
+    const total = fee * count;
+
+    // Get quarter info
+    const qVal = v('quarterSelect');
+    const qLabel = document.getElementById('quarterSelect').selectedOptions[0]?.textContent || qVal;
+
+    // Header
+    addText('Form T-G1 — Policy Guaranty Fee Remittance', 14, true, rgb(0.1, 0.23, 0.36));
+    addText('Generated: ' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), 8, false, rgb(0.42, 0.45, 0.5));
+    y -= 8;
+    addSeparator();
+
+    // Agent Info
+    addText('REPORTING ENTITY', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow('Agent Name', v('agentName'));
+    addRow('Firm ID', v('firmId'));
+    addRow('Address', v('address'));
+    addRow('City', v('city'));
+    addRow('State / ZIP', v('stateZip'));
+    addRow('Phone', v('phone'));
+    addRow('Fax', v('fax'));
+    addRow('Email', v('email'));
+    addSeparator();
+
+    // Quarter & Fee
+    addText('REPORTING PERIOD & FEE CALCULATION', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow('Quarter', qLabel);
+    addRow('Quarter Begin', document.getElementById('quarterBegin')?.value || '');
+    addRow('Quarter End', document.getElementById('quarterEnd')?.value || '');
+    addRow('Fee Per Policy', '$' + fee.toFixed(2));
+    addRow('Policies Issued', count.toString());
+    y -= 8;
+    page.drawText('TOTAL DUE:', { x: margin, y: y, size: 12, font: fontBold, color: rgb(0.1, 0.23, 0.36) });
+    page.drawText('$' + total.toFixed(2), { x: margin + 200, y: y, size: 12, font: fontBold, color: rgb(0.1, 0.23, 0.36) });
+    y -= lineHeight + 6;
+    addSeparator();
+
+    // Certification
+    addText('CERTIFICATION', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow('Certified By', v('signerName'));
+    addRow('Title', v('signerTitle'));
+    addRow('Phone', v('signerPhone'));
+
+    // Footer
+    y -= sectionGap;
+    addText('This document is a summary generated by the TTIGA Compliance Tool. It is not a substitute for the official Form T-G1.', 7, false, rgb(0.5, 0.5, 0.55));
+
+    const pdfBytes = await pdfDoc.save();
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'T-G1_' + (qVal || 'draft') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('PDF generation failed: ' + e.message);
+  }
+}
+
+// ====== DUPLICATE DETECTION ======
+const G1_HISTORY_KEY = 'ttiga_tg1_history';
+
+function getG1History() {
+  try {
+    const raw = localStorage.getItem(G1_HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+
+function saveToG1History() {
+  try {
+    const quarter = document.getElementById('quarterSelect').value;
+    const firmId = document.getElementById('firmId').value.trim();
+    if (!quarter) return;
+    const entry = {
+      quarter: quarter,
+      firmId: firmId,
+      policyCount: document.getElementById('policyCount').value,
+      fee: document.getElementById('feeAmount').value,
+      agentName: document.getElementById('agentName').value.trim(),
+      savedAt: new Date().toISOString()
+    };
+    let history = getG1History();
+    // Replace existing entry for same quarter+firmId
+    history = history.filter(h => !(h.quarter === quarter && h.firmId === firmId));
+    history.unshift(entry);
+    if (history.length > 40) history = history.slice(0, 40);
+    localStorage.setItem(G1_HISTORY_KEY, JSON.stringify(history));
+  } catch(e) {}
+}
+
+function checkG1Duplicate() {
+  const quarter = document.getElementById('quarterSelect').value;
+  const firmId = document.getElementById('firmId').value.trim();
+  const warn = document.getElementById('g1DupeWarning');
+  const details = document.getElementById('g1DupeDetails');
+  if (!quarter) { warn.style.display = 'none'; return; }
+
+  const history = getG1History();
+  const match = history.find(h => h.quarter === quarter && (!firmId || h.firmId === firmId));
+  if (match) {
+    const when = new Date(match.savedAt).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+    details.textContent = 'Filed by: ' + (match.agentName || 'Unknown') +
+      ' | Policies: ' + (match.policyCount || '?') + ' | Date: ' + when;
+    warn.style.display = 'block';
+  } else {
+    warn.style.display = 'none';
+  }
+}
+
+// Check for duplicates when quarter or firmId changes
+document.getElementById('quarterSelect').addEventListener('change', checkG1Duplicate);
+document.getElementById('firmId').addEventListener('blur', checkG1Duplicate);
+
+// Save to history when building summary (Step 4 review)
+const _origBuildSummary = typeof buildSummary === 'function' ? buildSummary : null;
+if (_origBuildSummary) {
+  buildSummary = function() {
+    _origBuildSummary();
+    saveToG1History();
+  };
+}
+
+// Check on load in case quarter was auto-selected
+setTimeout(checkG1Duplicate, 600);
+
+setInterval(saveG1Session, 30000);
+restoreG1Session();
 </script>
 
 </body>

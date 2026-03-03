@@ -586,6 +586,34 @@ function updateProgress() {
   document.getElementById('progressFill').style.width = pct + '%';
   document.getElementById('progressLabel').textContent = checked + ' of ' + total + ' completed';
 }
+
+// ====== SESSION SAVE & RESUME ======
+const PC150_KEY = 'ttiga_pc150_session';
+function savePC150() {
+  try {
+    const data = {};
+    document.querySelectorAll('#checklist input[type="checkbox"]').forEach((cb, i) => { data['cl' + i] = cb.checked; });
+    data._savedAt = new Date().toISOString();
+    localStorage.setItem(PC150_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+function restorePC150() {
+  try {
+    const raw = localStorage.getItem(PC150_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data._savedAt) return;
+    const age = (Date.now() - new Date(data._savedAt).getTime()) / 3600000;
+    if (age > 168) { localStorage.removeItem(PC150_KEY); return; }
+    const cbs = document.querySelectorAll('#checklist input[type="checkbox"]');
+    let anyChecked = false;
+    cbs.forEach((cb, i) => { if (data['cl' + i]) { cb.checked = true; anyChecked = true; } });
+    if (anyChecked) updateCheckProgress();
+  } catch(e) {}
+}
+document.querySelectorAll('#checklist input[type="checkbox"]').forEach(cb => cb.addEventListener('change', savePC150));
+restorePC150();
+
 </script>
 
 </body>

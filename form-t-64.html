@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TTIGA Form T-64 — Texas Disclosure Interactive Tool</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
@@ -83,6 +84,37 @@
   .top-violations li { font-size: 0.82rem; color: #7f1d1d; padding: 4px 0; padding-left: 16px; position: relative; }
   .top-violations li::before { content: '!'; position: absolute; left: 0; font-weight: 800; color: #dc2626; }
 
+  /* Address Search */
+  .addr-search-wrap { position: relative; }
+  .addr-search-row { display: flex; gap: 8px; }
+  .addr-search-row input { flex: 1; }
+  .addr-search-btn { padding: 10px 16px; background: #2d6a9f; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85rem; white-space: nowrap; }
+  .addr-search-btn:hover { background: #1a3a5c; }
+  .addr-search-btn:disabled { background: #9ca3af; cursor: wait; }
+  .addr-results { position: absolute; z-index: 50; top: 100%; left: 0; right: 0; background: #fff; border: 1.5px solid #d1d5db; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); max-height: 220px; overflow-y: auto; display: none; }
+  .addr-results .addr-item { padding: 10px 14px; cursor: pointer; font-size: 0.88rem; border-bottom: 1px solid #f1f5f9; }
+  .addr-results .addr-item:hover { background: #eff6ff; }
+  .addr-results .addr-item:last-child { border-bottom: none; }
+  .addr-results .addr-sub { font-size: 0.78rem; color: #6b7280; }
+  .county-badge { display: inline-block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 3px 10px; border-radius: 12px; font-size: 0.82rem; margin-top: 6px; }
+
+  /* Help Tooltips */
+  .help-tip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dbeafe; color: #2d6a9f; font-size: 0.7rem; font-weight: 700; cursor: help; margin-left: 4px; position: relative; vertical-align: middle; }
+  .help-tip:hover::after, .help-tip:focus::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 400; line-height: 1.4; white-space: normal; width: 260px; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.2); pointer-events: none; }
+  .help-tip:hover::before, .help-tip:focus::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #1e293b; z-index: 100; }
+
+  /* Duplicate Warning */
+  .dupe-warn { background: #fef2f2; border: 2px solid #fca5a5; border-radius: 10px; padding: 14px 18px; margin-top: 8px; font-size: 0.85rem; color: #991b1b; display: none; }
+  .dupe-warn strong { color: #7f1d1d; }
+  .dupe-warn .dupe-actions { margin-top: 8px; display: flex; gap: 8px; }
+  .dupe-warn .dupe-actions button { padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; border: 1.5px solid; }
+
+  /* Profile Banner */
+  .profile-banner { background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.85rem; color: #166534; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .profile-banner button { padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; background: #16a34a; color: #fff; border: none; }
+  .profile-banner button:hover { background: #15803d; }
+  .profile-banner .dismiss { background: transparent; color: #6b7280; border: 1px solid #d1d5db; }
+
   @media print {
     body { background: #fff; }
     .btn-group, .step-indicator, .info-box, .warning-box, .danger-box, .top-violations { display: none; }
@@ -121,20 +153,28 @@
           <input type="date" id="issuedDate">
         </div>
         <div class="form-group">
-          <label for="closingDate">Closing Date *</label>
+          <label for="closingDate">Closing Date * <span class="help-tip" tabindex="0" data-tip="Must be the actual closing date, not the effective date. Per TDI audit standards, this must match the settlement statement.">?</span></label>
           <input type="date" id="closingDate">
           <div class="error-msg" id="closingDateError">Closing date is required</div>
         </div>
       </div>
       <div class="row">
         <div class="form-group">
-          <label for="gfNumber">GF # (Guaranty File Number) *</label>
+          <label for="gfNumber">GF # (Guaranty File Number) * <span class="help-tip" tabindex="0" data-tip="Your agency's unique file/GF tracking number. TDI auditors use this to cross-reference transactions.">?</span></label>
           <div class="hint">Your agency's unique file number for this transaction</div>
           <input type="text" id="gfNumber" placeholder="e.g., 2026-001234">
           <div class="error-msg" id="gfNumberError">GF number is required</div>
+          <div class="dupe-warn" id="dupeWarning">
+            <strong>Possible Duplicate:</strong> A T-64 with this GF# was previously completed.
+            <div id="dupeDetails" style="margin-top:4px;font-size:0.82rem;color:#6b7280;"></div>
+            <div class="dupe-actions">
+              <button onclick="prefillFromPrevious()" style="background:#2d6a9f;color:#fff;border-color:#2d6a9f;">Pre-fill from previous</button>
+              <button onclick="document.getElementById('dupeWarning').style.display='none'" style="background:#fff;color:#6b7280;border-color:#d1d5db;">Continue anyway</button>
+            </div>
+          </div>
         </div>
         <div class="form-group">
-          <label for="salesPrice">Sales Price</label>
+          <label for="salesPrice">Sales Price <span class="help-tip" tabindex="0" data-tip="TAC §9.1 — The actual consideration paid. Must match the settlement statement and deed.">?</span></label>
           <input type="number" id="salesPrice" placeholder="0.00" min="0" step="0.01">
         </div>
       </div>
@@ -143,8 +183,16 @@
         <input type="number" id="loanAmount" placeholder="0.00" min="0" step="0.01">
       </div>
       <div class="form-group">
-        <label for="propertyAddr">Property Address *</label>
-        <input type="text" id="propertyAddr" placeholder="123 Main St, City, TX 75001">
+        <label for="propertyAddr">Property Address * <span class="help-tip" tabindex="0" data-tip="TAC §9.1, Basic Manual — Must be the physical address of the insured property, not a mailing address.">?</span></label>
+        <div class="addr-search-wrap">
+          <div class="addr-search-row">
+            <input type="text" id="propertyAddr" placeholder="123 Main St, City, TX 75001">
+            <button type="button" class="addr-search-btn" onclick="searchAddress()">Search</button>
+          </div>
+          <div class="addr-results" id="addrResults"></div>
+        </div>
+        <input type="hidden" id="propertyCounty" value="">
+        <div id="countyBadge" style="display:none;"></div>
         <div class="error-msg" id="propertyAddrError">Property address is required</div>
       </div>
     </div>
@@ -254,13 +302,48 @@
         </div>
       </div>
 
-      <div class="row">
+      <!-- Premium Rate Calculator -->
+      <div style="background:#f0f7ff;border:2px solid #bfdbfe;border-radius:12px;padding:18px 22px;margin:16px 0;">
+        <h3 style="font-size:0.95rem;color:#1a3a5c;margin-bottom:4px;">&#128170; Premium Rate Calculator <span style="font-size:0.75rem;font-weight:400;color:#6b7280;">(TDI Order 2025-9697, effective March 1, 2026)</span></h3>
+        <div class="hint" style="margin-bottom:12px;">Enter the policy amounts below to auto-calculate premiums per the official TDI rate table. The calculated values will fill in the premium fields automatically.</div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="calcOwnerAmt">Owner's Policy Face Amount ($)</label>
+            <input type="number" id="calcOwnerAmt" placeholder="e.g., 350000" min="0" step="500" oninput="runRateCalc()">
+          </div>
+          <div class="form-group">
+            <label for="calcLoanAmt">Loan Policy Face Amount ($)</label>
+            <input type="number" id="calcLoanAmt" placeholder="e.g., 280000" min="0" step="500" oninput="runRateCalc()">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <input type="checkbox" id="calcSimultaneous" checked onchange="runRateCalc()" style="width:18px;height:18px;accent-color:#2d6a9f;">
+          <label for="calcSimultaneous" style="font-size:0.85rem;color:#374151;cursor:pointer;">Simultaneous issue (owner's + loan policies issued together) — <strong>Rule R-5 discount applies</strong></label>
+        </div>
+
+        <div id="rateCalcResults" style="display:none;background:#fff;border-radius:10px;padding:14px 18px;margin-top:8px;border:1px solid #e2e8f0;">
+          <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.88rem;">
+            <span>Owner's Policy Basic Premium</span><strong id="rcOwner">$0</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.88rem;">
+            <span>Loan Policy Premium <span id="rcLoanNote" style="font-size:0.78rem;color:#6b7280;"></span></span><strong id="rcLoan">$0</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0 4px;font-size:0.95rem;border-top:2px solid #1a3a5c;margin-top:6px;color:#1a3a5c;">
+            <strong>Combined Premium</strong><strong id="rcTotal">$0</strong>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;font-size:0.85rem;" onclick="applyCalcPremiums()">&#10003; Apply to Premium Fields Below</button>
+        </div>
+        <div id="rateCalcError" class="danger-box" style="display:none;margin-top:8px;margin-bottom:0;"></div>
+      </div>
+
+      <div class="row" style="margin-top:16px;">
         <div class="form-group">
-          <label for="ownerPremium">Owner's Policy Premium ($)</label>
+          <label for="ownerPremium">Owner's Policy Premium ($) <span class="help-tip" tabindex="0" data-tip="TDI Order 2025-9697 — Premiums are set by the Commissioner. Use the rate calculator above to compute.">?</span></label>
           <input type="number" id="ownerPremium" placeholder="0.00" min="0" step="0.01" oninput="calcPremiums()">
         </div>
         <div class="form-group">
-          <label for="loanPremium">Loan Policy Premium ($)</label>
+          <label for="loanPremium">Loan Policy Premium ($) <span class="help-tip" tabindex="0" data-tip="TAC §9.1, Rule R-5 — Simultaneous issue discount applies when both owner's and loan policies are issued in the same transaction.">?</span></label>
           <div class="hint">Per Texas law, the simultaneous-issue discount is reflected here</div>
           <input type="number" id="loanPremium" placeholder="0.00" min="0" step="0.01" oninput="calcPremiums()">
         </div>
@@ -305,7 +388,7 @@
         <h3>Premium Split — Of Total $<span id="splitTotal">0.00</span></h3>
         <div class="row">
           <div class="form-group">
-            <label for="uwShare">Underwriter Share ($)</label>
+            <label for="uwShare">Underwriter Share ($) <span class="help-tip" tabindex="0" data-tip="TAC §9.1 — The split between underwriter and agent must be per the written agency contract on file with TDI.">?</span></label>
             <input type="number" id="uwShare" placeholder="0.00" min="0" step="0.01" oninput="calcSplit()">
           </div>
           <div class="form-group">
@@ -413,6 +496,7 @@
       <div class="btn-group">
         <button class="btn btn-secondary" onclick="goToStep(5)">&larr; Back</button>
         <button class="btn btn-success" onclick="window.print()">&#128424; Print / Save PDF</button>
+        <button class="btn btn-secondary" onclick="exportT64PDF()" style="margin-left:8px;">Download PDF</button>
       </div>
     </div>
   </div>
@@ -454,6 +538,15 @@ function validateStep(step) {
       if (!el.value.trim()) { el.classList.add('error'); if (err) err.style.display = 'block'; ok = false; }
       else { el.classList.remove('error'); if (err) err.style.display = 'none'; }
     });
+    // Date logic: closing date must be >= issued date
+    const issued = document.getElementById('issuedDate').value;
+    const closing = document.getElementById('closingDate').value;
+    if (issued && closing && closing < issued) {
+      document.getElementById('closingDate').classList.add('error');
+      document.getElementById('closingDateError').textContent = 'Closing date cannot be before the Closing Disclosure issued date';
+      document.getElementById('closingDateError').style.display = 'block';
+      ok = false;
+    }
     return ok;
   }
   return true;
@@ -645,6 +738,586 @@ function buildSummary() {
 
 // Init: add one agent fee row
 addAgentFee();
+
+// ====== TDI PREMIUM RATE TABLE (Order 2025-9697, effective March 1, 2026) ======
+// Under $100K: lookup table in $500 increments
+const RATE_TABLE_UNDER_100K = {
+  25000:308,25500:310,26000:314,26500:317,27000:319,27500:322,28000:325,28500:328,
+  29000:333,29500:336,30000:339,30500:341,31000:345,31500:348,32000:351,32500:355,
+  33000:357,33500:361,34000:364,34500:368,35000:371,35500:373,36000:376,36500:380,
+  37000:383,37500:386,38000:390,38500:393,39000:395,39500:399,40000:401,40500:406,
+  41000:408,41500:412,42000:415,42500:418,43000:420,43500:424,44000:428,44500:431,
+  45000:434,45500:437,46000:440,46500:444,47000:446,47500:448,48000:453,48500:457,
+  49000:460,49500:462,50000:465,50500:468,51000:470,51500:474,52000:478,52500:482,
+  53000:484,53500:488,54000:491,54500:493,55000:496,55500:499,56000:504,56500:507,
+  57000:509,57500:513,58000:517,58500:519,59000:522,59500:525,60000:529,60500:533,
+  61000:536,61500:537,62000:541,62500:545,63000:547,63500:551,64000:554,64500:557,
+  65000:560,65500:563,66000:567,66500:571,67000:574,67500:575,68000:579,68500:582,
+  69000:585,69500:588,70000:592,70500:596,71000:599,71500:601,72000:604,72500:608,
+  73000:611,73500:613,74000:617,74500:621,75000:625,75500:627,76000:629,76500:632,
+  77000:636,77500:639,78000:643,78500:646,79000:650,79500:651,80000:655,80500:658,
+  81000:662,81500:664,82000:667,82500:672,83000:675,83500:677,84000:680,84500:684,
+  85000:687,85500:689,86000:692,86500:697,87000:701,87500:703,88000:705,88500:709,
+  89000:713,89500:715,90000:718,90500:721,91000:725,91500:729,92000:731,92500:734,
+  93000:737,93500:741,94000:742,94500:747,95000:751,95500:754,96000:755,96500:759,
+  97000:763,97500:766,98000:769,98500:773,99000:776,99500:779,100000:780
+};
+
+// Over $100K: tiered formula
+const RATE_TIERS = [
+  { max: 1000000,    subtract: 100000,    multiply: 0.00494, add: 780 },
+  { max: 5000000,    subtract: 1000000,   multiply: 0.00406, add: 5226 },
+  { max: 15000000,   subtract: 5000000,   multiply: 0.00335, add: 21466 },
+  { max: 25000000,   subtract: 15000000,  multiply: 0.00238, add: 54966 },
+  { max: 50000000,   subtract: 25000000,  multiply: 0.00143, add: 78766 },
+  { max: 100000000,  subtract: 50000000,  multiply: 0.00129, add: 114516 },
+  { max: Infinity,   subtract: 100000000, multiply: 0.00116, add: 179016 },
+];
+
+function calcBasicPremium(faceAmount) {
+  if (faceAmount <= 0) return 0;
+  if (faceAmount < 25000) return RATE_TABLE_UNDER_100K[25000]; // minimum
+
+  if (faceAmount <= 100000) {
+    // Round up to nearest $500 for table lookup
+    const rounded = Math.ceil(faceAmount / 500) * 500;
+    const capped = Math.min(rounded, 100000);
+    return RATE_TABLE_UNDER_100K[capped] || 780;
+  }
+
+  // Over $100K: tiered formula
+  for (const tier of RATE_TIERS) {
+    if (faceAmount <= tier.max) {
+      const diff = faceAmount - tier.subtract;
+      return Math.round(diff * tier.multiply) + tier.add;
+    }
+  }
+  return 0;
+}
+
+function runRateCalc() {
+  const ownerAmt = parseFloat(document.getElementById('calcOwnerAmt').value) || 0;
+  const loanAmt = parseFloat(document.getElementById('calcLoanAmt').value) || 0;
+  const simul = document.getElementById('calcSimultaneous').checked;
+  const resultsDiv = document.getElementById('rateCalcResults');
+  const errorDiv = document.getElementById('rateCalcError');
+
+  if (ownerAmt <= 0 && loanAmt <= 0) {
+    resultsDiv.style.display = 'none';
+    errorDiv.style.display = 'none';
+    return;
+  }
+
+  errorDiv.style.display = 'none';
+  resultsDiv.style.display = 'block';
+
+  // Owner's policy: always full basic premium
+  const ownerPremium = calcBasicPremium(ownerAmt);
+
+  // Loan policy premium
+  let loanPremium = 0;
+  let loanNote = '';
+
+  if (loanAmt > 0) {
+    if (simul && ownerAmt > 0) {
+      // Rule R-5: Simultaneous issuance
+      if (loanAmt <= ownerAmt) {
+        // Loan amount <= Owner amount: flat $100
+        loanPremium = 100;
+        loanNote = '(R-5: $100 simultaneous issue)';
+      } else {
+        // Loan amount > Owner amount: basic rate for loan - basic rate for owner + $100
+        const loanBasic = calcBasicPremium(loanAmt);
+        const ownerBasic = calcBasicPremium(ownerAmt);
+        loanPremium = loanBasic - ownerBasic + 100;
+        loanNote = '(R-5: excess over owner amount)';
+      }
+    } else {
+      // Standalone loan policy: full basic premium
+      loanPremium = calcBasicPremium(loanAmt);
+      loanNote = '(standalone — no simultaneous discount)';
+    }
+  }
+
+  const total = ownerPremium + loanPremium;
+
+  document.getElementById('rcOwner').textContent = '$' + ownerPremium.toLocaleString();
+  document.getElementById('rcLoan').textContent = '$' + loanPremium.toLocaleString();
+  document.getElementById('rcLoanNote').textContent = loanNote;
+  document.getElementById('rcTotal').textContent = '$' + total.toLocaleString();
+}
+
+function applyCalcPremiums() {
+  const ownerAmt = parseFloat(document.getElementById('calcOwnerAmt').value) || 0;
+  const loanAmt = parseFloat(document.getElementById('calcLoanAmt').value) || 0;
+  const simul = document.getElementById('calcSimultaneous').checked;
+
+  const ownerPremium = calcBasicPremium(ownerAmt);
+  let loanPremium = 0;
+  if (loanAmt > 0) {
+    if (simul && ownerAmt > 0) {
+      if (loanAmt <= ownerAmt) {
+        loanPremium = 100;
+      } else {
+        loanPremium = calcBasicPremium(loanAmt) - calcBasicPremium(ownerAmt) + 100;
+      }
+    } else {
+      loanPremium = calcBasicPremium(loanAmt);
+    }
+  }
+
+  document.getElementById('ownerPremium').value = ownerPremium.toFixed(2);
+  document.getElementById('loanPremium').value = loanPremium.toFixed(2);
+  calcPremiums();
+
+  // Visual feedback
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '✓ Applied!';
+  btn.style.background = '#16a34a';
+  setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1500);
+}
+
+// ====== FORMAT VALIDATORS ======
+function formatPhone(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (v.length > 10) v = v.slice(0, 10);
+  if (v.length >= 7) {
+    input.value = '(' + v.slice(0,3) + ') ' + v.slice(3,6) + '-' + v.slice(6);
+  } else if (v.length >= 4) {
+    input.value = '(' + v.slice(0,3) + ') ' + v.slice(3);
+  }
+}
+
+function formatEIN(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (v.length > 9) v = v.slice(0, 9);
+  if (v.length > 2) {
+    input.value = v.slice(0,2) + '-' + v.slice(2);
+  }
+  // Warn if looks like SSN (starts with 9xx or common SSN patterns)
+  if (v.length === 9) {
+    const first3 = parseInt(v.slice(0,3));
+    if (first3 >= 900 || first3 === 0) {
+      input.style.borderColor = '#dc2626';
+      input.title = 'This looks like it might be an SSN, not an EIN. Please verify.';
+    } else {
+      input.style.borderColor = '';
+      input.title = '';
+    }
+  }
+}
+
+// ====== SESSION SAVE & RESUME ======
+const STORAGE_KEY = 'ttiga_t64_session';
+const SAVE_FIELDS = [
+  'issuedDate','closingDate','gfNumber','salesPrice','loanAmount','propertyAddr',
+  'borrower1','borrower1Addr','borrower2','borrower2Addr',
+  'seller1','seller1Addr','seller2','seller2Addr',
+  'lenderName','lenderAddr','agentName','agentAddr',
+  'titleAgent','underwriter','calcOwnerAmt','calcLoanAmt',
+  'ownerPremium','loanPremium','endorsements','otherPremium',
+  'uwShare','uwPct','agentShare','agentPct'
+];
+
+function saveSession() {
+  try {
+    const data = {};
+    SAVE_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) data[id] = el.value;
+    });
+    data.calcSimultaneous = document.getElementById('calcSimultaneous').checked;
+    data._savedAt = new Date().toISOString();
+    data._step = currentStep;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function restoreSession() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data._savedAt) return;
+
+    const savedDate = new Date(data._savedAt);
+    const age = (Date.now() - savedDate.getTime()) / 3600000; // hours
+    if (age > 72) { localStorage.removeItem(STORAGE_KEY); return; } // expire after 3 days
+
+    const when = savedDate.toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:#eff6ff;border:2px solid #bfdbfe;border-radius:12px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;';
+    banner.innerHTML = '<div style="flex:1;min-width:200px;"><strong style="color:#1a3a5c;">&#128190; Previous session found</strong><div style="font-size:0.82rem;color:#6b7280;">Saved ' + when + '</div></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn btn-primary" style="font-size:0.82rem;padding:8px 16px;" onclick="doRestore()">Restore</button>' +
+      '<button class="btn btn-secondary" style="font-size:0.82rem;padding:8px 16px;" onclick="this.closest(\'div\').remove();localStorage.removeItem(\'' + STORAGE_KEY + '\');">Discard</button></div>';
+    const container = document.querySelector('.container');
+    container.insertBefore(banner, container.children[1]); // after step indicator
+  } catch(e) {}
+}
+
+function doRestore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    SAVE_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && data[id] !== undefined) el.value = data[id];
+    });
+    if (data.calcSimultaneous !== undefined) {
+      document.getElementById('calcSimultaneous').checked = data.calcSimultaneous;
+    }
+    runRateCalc();
+    calcPremiums();
+    // Remove the restore banner
+    const banner = document.querySelector('.container > div:nth-child(2)');
+    if (banner && banner.textContent.includes('Previous session')) banner.remove();
+  } catch(e) {}
+}
+
+// Auto-save every 30 seconds
+setInterval(saveSession, 30000);
+// Also save on step navigation
+const origGoToStep = goToStep;
+goToStep = function(n) { origGoToStep(n); saveSession(); };
+// Check for saved session on load
+restoreSession();
+
+// ====== ADDRESS SEARCH (Nominatim) ======
+let lastSearchTime = 0;
+async function searchAddress() {
+  const input = document.getElementById('propertyAddr');
+  const query = input.value.trim();
+  if (query.length < 5) { alert('Please enter at least a partial address to search.'); return; }
+
+  const btn = document.querySelector('.addr-search-btn');
+  const results = document.getElementById('addrResults');
+
+  // Rate limit: 1 req/sec
+  const elapsed = Date.now() - lastSearchTime;
+  if (elapsed < 1100) {
+    await new Promise(r => setTimeout(r, 1100 - elapsed));
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Searching…';
+  results.style.display = 'none';
+
+  try {
+    lastSearchTime = Date.now();
+    const resp = await fetch(
+      'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({
+        q: query, format: 'json', addressdetails: '1', countrycodes: 'us', limit: '5',
+        'accept-language': 'en'
+      }), { headers: { 'User-Agent': 'TTIGA-Compliance-Tools/1.0' } }
+    );
+    const data = await resp.json();
+
+    if (data.length === 0) {
+      results.innerHTML = '<div class="addr-item" style="color:#6b7280;cursor:default;">No results found. Try a more complete address.</div>';
+      results.style.display = 'block';
+      return;
+    }
+
+    results.innerHTML = data.map((r, i) => {
+      const a = r.address || {};
+      const line1 = [a.house_number, a.road].filter(Boolean).join(' ');
+      const line2 = [a.city || a.town || a.village || a.hamlet, a.state, a.postcode].filter(Boolean).join(', ');
+      const county = a.county || '';
+      return `<div class="addr-item" onclick="selectAddress(${i})">
+        <div>${line1 || r.display_name.split(',')[0]}</div>
+        <div class="addr-sub">${line2}${county ? ' · ' + county : ''}</div>
+      </div>`;
+    }).join('');
+    results.style.display = 'block';
+
+    // Store results for selection
+    window._addrResults = data;
+  } catch(e) {
+    results.innerHTML = '<div class="addr-item" style="color:#dc2626;cursor:default;">Search failed — check your internet connection.</div>';
+    results.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Search';
+  }
+}
+
+function selectAddress(idx) {
+  const r = window._addrResults[idx];
+  const a = r.address || {};
+  const line1 = [a.house_number, a.road].filter(Boolean).join(' ');
+  const city = a.city || a.town || a.village || a.hamlet || '';
+  const zip = a.postcode || '';
+  const state = a.state_code ? a.state_code.toUpperCase() : (a.state || '');
+  const county = a.county || '';
+
+  // Format: "123 Main St, Austin, TX 78701"
+  const parts = [line1, city, state + ' ' + zip].filter(Boolean);
+  document.getElementById('propertyAddr').value = parts.join(', ');
+
+  // Store and show county
+  document.getElementById('propertyCounty').value = county;
+  const badge = document.getElementById('countyBadge');
+  if (county) {
+    badge.innerHTML = '<span class="county-badge">County: ' + county.replace(' County', '') + '</span>';
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Close dropdown
+  document.getElementById('addrResults').style.display = 'none';
+}
+
+// Close address results when clicking outside
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.addr-search-wrap')) {
+    document.getElementById('addrResults').style.display = 'none';
+  }
+});
+
+// Also allow Enter key to trigger search
+document.getElementById('propertyAddr').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); searchAddress(); }
+});
+
+// ====== PDF EXPORT ======
+async function exportT64PDF() {
+  try {
+    const { PDFDocument, rgb, StandardFonts } = PDFLib;
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const pageWidth = 612; // Letter
+    const pageHeight = 792;
+    const margin = 50;
+    let page = pdfDoc.addPage([pageWidth, pageHeight]);
+    let y = pageHeight - margin;
+    const lineHeight = 16;
+    const sectionGap = 24;
+
+    function addText(text, size, isBold, color) {
+      if (y < margin + 40) {
+        page = pdfDoc.addPage([pageWidth, pageHeight]);
+        y = pageHeight - margin;
+      }
+      page.drawText(text, { x: margin, y: y, size: size, font: isBold ? fontBold : font, color: color || rgb(0.1, 0.1, 0.12) });
+      y -= lineHeight + (size > 12 ? 6 : 2);
+    }
+
+    function addRow(label, value) {
+      if (y < margin + 40) {
+        page = pdfDoc.addPage([pageWidth, pageHeight]);
+        y = pageHeight - margin;
+      }
+      page.drawText(label + ':', { x: margin, y: y, size: 9, font: fontBold, color: rgb(0.3, 0.3, 0.35) });
+      page.drawText(value || '—', { x: margin + 180, y: y, size: 9, font: font, color: rgb(0.1, 0.1, 0.12) });
+      y -= lineHeight;
+    }
+
+    function addSeparator() {
+      y -= 4;
+      page.drawLine({ start: { x: margin, y: y }, end: { x: pageWidth - margin, y: y }, thickness: 0.5, color: rgb(0.8, 0.8, 0.82) });
+      y -= sectionGap;
+    }
+
+    // Header
+    addText('Form T-64 — Texas Title Insurance Disclosure', 14, true, rgb(0.1, 0.23, 0.36));
+    addText('Generated: ' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), 8, false, rgb(0.42, 0.45, 0.5));
+    y -= 8;
+    addSeparator();
+
+    // Transaction
+    addText('TRANSACTION DETAILS', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    const v = id => (document.getElementById(id) || {}).value || '';
+    addRow('GF #', v('gfNumber'));
+    addRow('Closing Date', v('closingDate'));
+    addRow('Property Address', v('propertyAddr'));
+    addRow('Sales Price', v('salesPrice') ? '$' + parseFloat(v('salesPrice')).toLocaleString('en-US', {minimumFractionDigits:2}) : '');
+    addRow('Loan Amount', v('loanAmount') ? '$' + parseFloat(v('loanAmount')).toLocaleString('en-US', {minimumFractionDigits:2}) : '');
+    addSeparator();
+
+    // Parties
+    addText('PARTIES', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow('Borrower 1', v('borrower1'));
+    if (v('borrower1Addr')) addRow('  Address', v('borrower1Addr'));
+    if (v('borrower2')) addRow('Borrower 2', v('borrower2'));
+    addRow('Seller 1', v('seller1'));
+    if (v('seller1Addr')) addRow('  Address', v('seller1Addr'));
+    if (v('seller2')) addRow('Seller 2', v('seller2'));
+    if (v('lenderName')) addRow('Lender', v('lenderName'));
+    addSeparator();
+
+    // Agent Info
+    addText('SETTLEMENT AGENT', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow('Agent Name', v('agentName'));
+    addRow('Agent Address', v('agentAddr'));
+    addRow('Title Agent', v('titleAgent'));
+    addRow('Underwriter', v('underwriter'));
+    addSeparator();
+
+    // Premiums
+    addText('PREMIUMS & FEES', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow("Owner's Premium", v('ownerPremium') ? '$' + parseFloat(v('ownerPremium')).toFixed(2) : '');
+    addRow('Loan Premium', v('loanPremium') ? '$' + parseFloat(v('loanPremium')).toFixed(2) : '');
+    addRow('Endorsements', v('endorsements') ? '$' + parseFloat(v('endorsements')).toFixed(2) : '');
+    addRow('Other', v('otherPremium') ? '$' + parseFloat(v('otherPremium')).toFixed(2) : '');
+    const total = ['ownerPremium','loanPremium','endorsements','otherPremium'].reduce((s,id) => s + (parseFloat(v(id))||0), 0);
+    addRow('Total Premiums', '$' + total.toFixed(2));
+    addSeparator();
+
+    // Split
+    addText('PREMIUM SPLIT', 10, true, rgb(0.1, 0.23, 0.36));
+    y -= 4;
+    addRow('Underwriter Share', v('uwShare') ? '$' + parseFloat(v('uwShare')).toFixed(2) + ' (' + v('uwPct') + '%)' : '');
+    addRow('Agent Retains', v('agentShare') ? '$' + parseFloat(v('agentShare')).toFixed(2) + ' (' + v('agentPct') + '%)' : '');
+
+    // Footer
+    y -= sectionGap;
+    addText('This document is a summary generated by the TTIGA Compliance Tool. It is not a substitute for the official Form T-64.', 7, false, rgb(0.5, 0.5, 0.55));
+
+    const pdfBytes = await pdfDoc.save();
+    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'T-64_' + (v('gfNumber') || 'draft') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('PDF generation failed: ' + e.message);
+  }
+}
+
+// ====== GF# MEMORY & DUPLICATE DETECTION ======
+const GF_HISTORY_KEY = 'ttiga_t64_history';
+const AGENT_PROFILE_KEY = 'ttiga_agent_profile';
+
+// Agent profile fields to remember across transactions
+const PROFILE_FIELDS = ['agentName', 'agentAddr', 'titleAgent', 'underwriter'];
+
+function loadAgentProfile() {
+  try {
+    const raw = localStorage.getItem(AGENT_PROFILE_KEY);
+    if (!raw) return;
+    const profile = JSON.parse(raw);
+    // Only auto-fill if fields are currently empty
+    let filled = 0;
+    PROFILE_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value && profile[id]) { el.value = profile[id]; filled++; }
+    });
+    if (filled > 0) {
+      const banner = document.createElement('div');
+      banner.className = 'profile-banner';
+      banner.innerHTML = '<div><strong>Agent profile applied</strong> — Your agency info was auto-filled from your last transaction.</div>' +
+        '<button class="dismiss" onclick="this.closest(\'.profile-banner\').remove()">OK</button>';
+      const container = document.querySelector('.container');
+      // Insert after step indicator
+      const stepIndicator = container.querySelector('.step-indicator');
+      if (stepIndicator && stepIndicator.nextSibling) {
+        container.insertBefore(banner, stepIndicator.nextSibling);
+      }
+    }
+  } catch(e) {}
+}
+
+function saveAgentProfile() {
+  try {
+    const profile = {};
+    PROFILE_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value.trim()) profile[id] = el.value.trim();
+    });
+    if (Object.keys(profile).length > 0) {
+      localStorage.setItem(AGENT_PROFILE_KEY, JSON.stringify(profile));
+    }
+  } catch(e) {}
+}
+
+function getGFHistory() {
+  try {
+    const raw = localStorage.getItem(GF_HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+
+function saveToGFHistory() {
+  try {
+    const gf = document.getElementById('gfNumber').value.trim();
+    if (!gf) return;
+    const entry = {
+      gfNumber: gf,
+      propertyAddr: document.getElementById('propertyAddr').value.trim(),
+      borrower1: document.getElementById('borrower1').value.trim(),
+      seller1: document.getElementById('seller1').value.trim(),
+      closingDate: document.getElementById('closingDate').value,
+      agentName: document.getElementById('agentName').value.trim(),
+      savedAt: new Date().toISOString()
+    };
+    let history = getGFHistory();
+    // Keep only last 200 entries, remove oldest if over
+    history = history.filter(h => h.gfNumber !== gf);
+    history.unshift(entry);
+    if (history.length > 200) history = history.slice(0, 200);
+    localStorage.setItem(GF_HISTORY_KEY, JSON.stringify(history));
+  } catch(e) {}
+}
+
+function checkGFDuplicate() {
+  const gf = document.getElementById('gfNumber').value.trim();
+  const warn = document.getElementById('dupeWarning');
+  const details = document.getElementById('dupeDetails');
+  if (!gf || gf.length < 3) { warn.style.display = 'none'; return; }
+
+  const history = getGFHistory();
+  const match = history.find(h => h.gfNumber === gf);
+  if (match) {
+    const when = new Date(match.savedAt).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+    details.textContent = 'Previously filed: ' + (match.propertyAddr || 'Unknown property') +
+      ' | Borrower: ' + (match.borrower1 || 'Unknown') + ' | Date: ' + when;
+    warn.style.display = 'block';
+    window._dupeMatch = match;
+  } else {
+    warn.style.display = 'none';
+    window._dupeMatch = null;
+  }
+}
+
+function prefillFromPrevious() {
+  const m = window._dupeMatch;
+  if (!m) return;
+  if (m.propertyAddr) document.getElementById('propertyAddr').value = m.propertyAddr;
+  if (m.borrower1) document.getElementById('borrower1').value = m.borrower1;
+  if (m.seller1) document.getElementById('seller1').value = m.seller1;
+  if (m.closingDate) document.getElementById('closingDate').value = m.closingDate;
+  document.getElementById('dupeWarning').style.display = 'none';
+}
+
+// Wire up GF# blur event for duplicate check
+document.getElementById('gfNumber').addEventListener('blur', checkGFDuplicate);
+
+// Load agent profile on page load (only if no active session restore)
+setTimeout(function() {
+  // Don't override if session restore already populated fields
+  if (!document.getElementById('agentName').value) {
+    loadAgentProfile();
+  }
+}, 500);
+
+// Hook into the summary/review step to save profile and history
+const _origBuildSummary = typeof buildSummary === 'function' ? buildSummary : null;
+if (_origBuildSummary) {
+  buildSummary = function() {
+    _origBuildSummary();
+    saveAgentProfile();
+    saveToGFHistory();
+  };
+}
 </script>
 
 </body>

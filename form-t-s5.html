@@ -409,6 +409,34 @@ function updateProgress() {
   document.getElementById('progressFill').style.width = pct + '%';
   document.getElementById('progressText').textContent = `${checked} of ${boxes.length} complete`;
 }
+// ====== SESSION SAVE & RESUME ======
+const TS5_KEY = 'ttiga_ts5_session';
+function saveTS5() {
+  try {
+    const data = {};
+    for (let i = 1; i <= 8; i++) { data['c' + i] = document.getElementById('c' + i).checked; }
+    data._savedAt = new Date().toISOString();
+    localStorage.setItem(TS5_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+function restoreTS5() {
+  try {
+    const raw = localStorage.getItem(TS5_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data._savedAt) return;
+    const age = (Date.now() - new Date(data._savedAt).getTime()) / 3600000;
+    if (age > 168) { localStorage.removeItem(TS5_KEY); return; }
+    let anyChecked = false;
+    for (let i = 1; i <= 8; i++) { if (data['c' + i]) anyChecked = true; }
+    if (!anyChecked) return;
+    for (let i = 1; i <= 8; i++) { if (data['c' + i]) document.getElementById('c' + i).checked = true; }
+    updateProgress();
+  } catch(e) {}
+}
+document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => cb.addEventListener('change', saveTS5));
+restoreTS5();
+
 </script>
 
 </body>
