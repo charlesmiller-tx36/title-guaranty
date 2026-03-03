@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TTIGA — Title Agent Compliance Hub</title>
+<title>TTIGA — Title Agent Compliance Hub (WORKING DRAFT)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a1a2e; line-height: 1.6; }
@@ -114,6 +114,11 @@
   .complexity.med { background: #fef3c7; color: #92400e; }
   .complexity.high { background: #fecaca; color: #991b1b; }
 
+  /* Draft Banner */
+  .draft-banner { background: #fef3c7; border-bottom: 3px solid #d97706; padding: 14px 24px; text-align: center; font-size: 0.88rem; color: #92400e; line-height: 1.5; }
+  .draft-banner strong { color: #78350f; font-size: 0.95rem; }
+  .draft-banner .draft-icon { font-size: 1.1rem; }
+
   /* Footer */
   .footer { text-align: center; padding: 20px; font-size: 0.78rem; color: #9ca3af; }
   .footer a { color: #2d6a9f; text-decoration: none; }
@@ -142,6 +147,12 @@
 </head>
 <body>
 
+<!-- Draft Disclaimer Banner -->
+<div class="draft-banner">
+  <span class="draft-icon">&#9888;&#65039;</span> <strong>WORKING DRAFT &mdash; PROTOTYPE ONLY</strong><br>
+  This site is an independent working prototype and is <strong>not officially endorsed, approved, or affiliated with TTIGA</strong> (Texas Title Insurance Guaranty Association) or the Texas Department of Insurance. Do not rely on this tool for any real compliance workflow, filing, or regulatory obligation. Always consult official TTIGA and TDI resources for authoritative guidance.
+</div>
+
 <!-- Sticky Top Nav -->
 <nav class="topnav" id="topnav">
   <span class="nav-brand">TTIGA</span>
@@ -152,9 +163,9 @@
 </nav>
 
 <div class="header" id="pageHeader">
-  <h1>TTIGA Title Agent Compliance Hub</h1>
+  <h1>TTIGA Title Agent Compliance Hub <span style="font-size:0.6em;font-weight:400;opacity:0.7;">(Working Draft)</span></h1>
   <div class="subtitle">Your central resource for TDI/TTIGA form filing — deadlines, interactive tools, and workflow guides.</div>
-  <div class="tagline">Texas Title Insurance Guaranty Association</div>
+  <div class="tagline">Independent prototype &mdash; Not officially endorsed or approved by TTIGA or TDI</div>
 </div>
 
 <div class="container">
@@ -391,8 +402,9 @@
 </div>
 
 <div class="footer">
-  &copy; 2026 TTIGA &mdash; Texas Title Insurance Guaranty Association &bull;
-  <a href="https://www.ttiga.org" target="_blank" rel="noopener">ttiga.org</a> &bull;
+  <strong style="color:#92400e;">WORKING DRAFT &mdash; NOT FOR PRODUCTION USE</strong><br>
+  This prototype is not endorsed or approved by TTIGA or TDI. Do not rely on it for compliance decisions.<br>
+  Official resources: <a href="https://www.ttiga.org" target="_blank" rel="noopener">ttiga.org</a> &bull;
   <a href="https://www.tdi.texas.gov/title/" target="_blank" rel="noopener">TDI Title Division</a>
 </div>
 
